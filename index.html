@@ -48,6 +48,9 @@
   .meta{font-family:var(--mono); font-size:11px; letter-spacing:.14em;
     text-transform:uppercase; color:var(--faint); text-align:right; line-height:1.7}
   .meta b{color:var(--cyan); font-weight:500}
+  .masthead-right{display:flex; flex-direction:column; align-items:flex-end; gap:10px}
+  .rnd{background:var(--amber); border-color:var(--amber); color:#1A1206; font-weight:600}
+  .rnd:hover{background:var(--amber-2); border-color:var(--amber-2)}
 
   /* ---- filmstrip signature ---- */
   .strip{
@@ -206,10 +209,12 @@
       <h1>FIF<span class="ct">15</span>EEN</h1>
       <div class="sub">Storyboard<br>Prompt Builder</div>
     </div>
-    <div class="meta">
-      Project <b id="mProject">untitled board</b><br>
-      Format <b id="mFmt">16:9</b> · <b id="mPanels">15</b> panels · <b id="mSecs">15</b> sec<br>
-      Answer the slate → copy the prompt
+    <div class="masthead-right">
+      <div class="meta">
+        Project <b id="mProject">untitled board</b><br>
+        Format <b id="mFmt">16:9</b> · <b id="mPanels">15</b> panels · <b id="mSecs">15</b> sec
+      </div>
+      <button class="act rnd" id="randomBtn" type="button">🎲 Random story</button>
     </div>
   </header>
 
@@ -400,6 +405,413 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
   var PANELS  = [6,9,12,15,20,24];
   var SECONDS = [6,10,15,30,45,60];
   var EXCLUDE = [{label:"NO POV", phrase:"POV (point-of-view) shots", on:true}];
+
+  // Stories drawn from the uploaded books (Genesis–2 Samuel).
+  var LIBRARY = [
+    { ref:"Genesis 1", boardName:"LET THERE BE LIGHT",
+      subject:"The first day of creation — the Spirit of God hovers over the dark, formless deep until light breaks across the waters.",
+      film:"animated short", tone:["epic","tender"], style:"Cinematic brand film",
+      chars:[], hero:"the light itself, breaking the darkness", antiHero:"",
+      setting:"A vast formless ocean under total darkness, the deep slowly stirring",
+      payoff:"Brilliant light floods the waters — day divided from night, the very first morning",
+      palette:"ink black + radiant gold + deep ocean blue" },
+
+    { ref:"Genesis 6-8", boardName:"THE FLOOD",
+      subject:"Noah's ark rides a drowned world as the last family and the animals shelter inside the storm.",
+      film:"animated short", tone:["epic","intense"], style:"3D animated short",
+      chars:[{name:"Noah", desc:"weathered old shipwright, long grey beard, soaked robes", action:"gripping the ark's rail against the gale"}],
+      hero:"Noah", antiHero:"",
+      setting:"An endless raging sea under black storm clouds, a great wooden ark pitching on the waves",
+      payoff:"A dove returns with an olive leaf; the sun breaks through and a rainbow arcs over calm water",
+      palette:"storm grey + drenched brown + breakthrough gold" },
+
+    { ref:"Genesis 22", boardName:"THE MOUNTAIN",
+      subject:"Abraham climbs Moriah to sacrifice his son Isaac, until a voice from heaven stays his hand.",
+      film:"animated short", tone:["tender","intense"], style:"Cinematic brand film",
+      chars:[{name:"Abraham", desc:"gaunt elder, anguished eyes, grey beard, knife in his hand", action:"raising the blade, trembling"},{name:"Isaac", desc:"young boy bound on the altar, trusting", action:"looking up at his father"}],
+      hero:"Abraham", antiHero:"",
+      setting:"A windswept mountain altar of rough stones at dawn",
+      payoff:"An angel stops his hand; a ram caught in the thicket takes the boy's place",
+      palette:"ashen grey + dawn amber + deep crimson" },
+
+    { ref:"Genesis 37", boardName:"THE COAT",
+      subject:"Joseph's jealous brothers strip away his coat of many colors and sell him to a passing caravan.",
+      film:"animated short", tone:["intense","tender"], style:"3D animated short",
+      chars:[{name:"Joseph", desc:"bright-eyed youth in a vivid many-colored coat", action:"reaching back as he is dragged away"}],
+      hero:"Joseph", antiHero:"his ten older brothers, envious and hard-faced",
+      setting:"A dusty desert pit and a caravan trail under a harsh sun",
+      payoff:"The torn coat dipped in goat's blood; a camel caravan carries Joseph off toward Egypt",
+      palette:"sun-bleached tan + coat of many colors + dried-blood crimson" },
+
+    { ref:"Exodus 3", boardName:"THE BURNING BUSH",
+      subject:"A shepherd named Moses turns aside to a bush that burns yet is not consumed, and hears his calling.",
+      film:"animated short", tone:["epic","tender"], style:"Cinematic brand film",
+      chars:[{name:"Moses", desc:"rugged shepherd, staff in hand, awe on his face", action:"shielding his eyes, stepping closer"}],
+      hero:"Moses", antiHero:"",
+      setting:"A rocky desert mountainside at Horeb, a scattered flock nearby",
+      payoff:"Moses kneels, sandals removed, before the flame on holy ground",
+      palette:"desert ochre + living flame orange + holy white" },
+
+    { ref:"Exodus 14", boardName:"THE RED SEA",
+      subject:"Moses stretches out his staff and the sea splits into towering walls as Israel flees Pharaoh's chariots.",
+      film:"trailer", tone:["epic","intense"], style:"Cinematic brand film",
+      chars:[{name:"Moses", desc:"grey-bearded prophet, robe whipping in the wind, staff raised high", action:"stretching his staff over the waters"}],
+      hero:"Moses", antiHero:"Pharaoh's charioteers thundering in pursuit",
+      setting:"A storm-driven seashore at night, walls of water rising on either side",
+      payoff:"The people cross on dry ground between two walls of sea; the waters crash back behind them",
+      palette:"midnight blue + churning teal + lightning white" },
+
+    { ref:"Leviticus 16", boardName:"THE SCAPEGOAT",
+      subject:"On the Day of Atonement the high priest lays the people's sins on a goat and sends it into the wilderness.",
+      film:"animated short", tone:["tender","intense"], style:"Cinematic brand film",
+      chars:[{name:"Aaron", desc:"high priest in white linen and jeweled breastpiece, solemn", action:"laying both hands on the goat's head"}],
+      hero:"Aaron the high priest", antiHero:"",
+      setting:"A tabernacle court at dawn, the wide empty desert beyond the gate",
+      payoff:"The lone goat walks out into the wilderness, carrying the people's sins away",
+      palette:"linen white + desert dust + scarlet thread" },
+
+    { ref:"Numbers 22", boardName:"THE TALKING DONKEY",
+      subject:"The seer Balaam beats his donkey for stopping in the road — until it speaks and he sees the angel barring the way.",
+      film:"animated short", tone:["comedic","tender"], style:"3D animated short",
+      chars:[{name:"Balaam", desc:"robed diviner, turban, raised staff, furious then frozen", action:"striking the donkey, then staring in shock"},{name:"the donkey", desc:"loyal grey donkey, wide pleading eyes", action:"turning its head to speak"}],
+      hero:"Balaam", antiHero:"",
+      setting:"A narrow vineyard path hemmed in by stone walls",
+      payoff:"Balaam falls on his face as a sword-bearing angel blazes into view across the road",
+      palette:"warm vineyard green + dust gold + angelic white" },
+
+    { ref:"Deuteronomy 34", boardName:"THE PROMISED LAND",
+      subject:"From the heights of Nebo, the aged Moses gazes across the land he will never enter.",
+      film:"brand film", tone:["tender","epic"], style:"Cinematic brand film",
+      chars:[{name:"Moses", desc:"ancient prophet, white beard, weathered but clear-eyed, cloak in the wind", action:"gazing out over the far valley"}],
+      hero:"Moses", antiHero:"",
+      setting:"The summit of Mount Nebo at golden hour, a green river-valley stretching to the horizon",
+      payoff:"Moses looks his last on the distant land; the wind takes his cloak as the sun lowers",
+      palette:"golden-hour amber + far-green valley + soft haze" },
+
+    { ref:"Joshua 6", boardName:"JERICHO",
+      subject:"Israel marches the seventh circuit around Jericho; the trumpets sound, the people shout, and the walls fall flat.",
+      film:"trailer", tone:["epic","intense"], style:"Retro anime cel",
+      chars:[{name:"Joshua", desc:"battle-scarred commander, bronze helm, raised sword", action:"giving the signal to shout"}],
+      hero:"Joshua", antiHero:"the doomed mud-brick walls of Jericho",
+      setting:"The great walls of Jericho under a blazing sky, priests with rams'-horn trumpets circling",
+      payoff:"One long trumpet blast, a thunderous shout — the mighty walls collapse flat in a cloud of dust",
+      palette:"sun-baked ochre + dust beige + trumpet brass" },
+
+    { ref:"Judges 16", boardName:"THE PILLARS",
+      subject:"Blinded and chained, Samson braces against the temple pillars and pulls the house of Dagon down.",
+      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      chars:[{name:"Samson", desc:"massive figure, regrown hair, blind, straining muscles, broken chains", action:"forcing the two great pillars apart"}],
+      hero:"Samson", antiHero:"the mocking Philistine lords of Dagon's temple",
+      setting:"A packed Philistine temple of stone, two huge central pillars, crowds on the roof",
+      payoff:"The pillars crack and the whole temple crashes down in a roar of stone and dust",
+      palette:"torchlit amber + stone grey + collapse-dust haze" },
+
+    { ref:"Ruth 1-2", boardName:"WHERE YOU GO",
+      subject:"Loyal Ruth refuses to leave her widowed mother-in-law and follows her to Bethlehem to glean in the fields.",
+      film:"animated short", tone:["tender"], style:"2D cartoon comedy",
+      chars:[{name:"Ruth", desc:"young Moabite widow, headscarf, gentle and resolute", action:"clinging to Naomi, then gleaning grain"},{name:"Naomi", desc:"grieving older widow, worn shawl, weary face", action:"turning back to embrace Ruth"}],
+      hero:"Ruth", antiHero:"",
+      setting:"The barley fields of Bethlehem at harvest, golden grain swaying",
+      payoff:"Ruth gleans in Boaz's field at dusk with an armful of barley — a new beginning",
+      palette:"warm barley gold + soft dawn rose + earth brown" },
+
+    { ref:"1 Samuel 17", boardName:"FIVE SMOOTH STONES",
+      subject:"A shepherd boy faces the giant Goliath with nothing but a sling and five smooth stones.",
+      film:"trailer", tone:["epic","intense"], style:"Retro anime cel",
+      chars:[{name:"David", desc:"small ruddy shepherd boy, no armor, leather sling, fierce calm", action:"loading a stone and whirling the sling"},{name:"Goliath", desc:"towering armored Philistine giant, bronze helmet, massive spear, sneering", action:"lumbering forward, mocking"}],
+      hero:"David", antiHero:"Goliath of Gath",
+      setting:"The Valley of Elah, two armies on opposing hills, a dry streambed between",
+      payoff:"The stone flies true and strikes the giant's brow; Goliath crashes to the ground",
+      palette:"dusty valley olive + bronze-armor glint + open sky blue" },
+
+    { ref:"2 Samuel 6", boardName:"THE DANCE",
+      subject:"King David, stripped to a linen ephod, dances with all his might before the Ark as it enters the city.",
+      film:"music video", tone:["epic","tender"], style:"3D animated short",
+      chars:[{name:"David", desc:"young king in a simple linen ephod, jubilant, arms thrown wide", action:"leaping and dancing before the Ark"}],
+      hero:"David", antiHero:"",
+      setting:"The streets of Jerusalem, crowds and trumpets, the gold Ark carried high",
+      payoff:"David whirls in joy as the Ark passes and the whole city erupts in shouting and horns",
+      palette:"festival gold + linen white + jubilant sky blue" },
+
+    { ref:"2 Samuel 18", boardName:"CAUGHT IN THE OAK",
+      subject:"Fleeing the battle, the rebel prince Absalom is caught by his famous hair in the branches of a great oak.",
+      film:"trailer", tone:["intense"], style:"Cinematic brand film",
+      chars:[{name:"Absalom", desc:"handsome prince, famous thick long hair, fine armor", action:"yanked from his mule, suspended by his hair"}],
+      hero:"Absalom", antiHero:"Joab and David's pursuing soldiers",
+      setting:"A dense forest of Ephraim, a massive spreading oak, a mule bolting away beneath",
+      payoff:"Absalom hangs between heaven and earth in the branches as the soldiers close in",
+      palette:"deep forest green + shadow black + muted steel" },
+
+    { ref:"Genesis 3", boardName:"THE FALL",
+      subject:"In Eden's garden the serpent tempts Eve, and the first humans taste the forbidden fruit.",
+      film:"animated short", tone:["tender","intense"], style:"3D animated short",
+      chars:[{name:"Eve", desc:"first woman, long flowing hair, reaching hand", action:"taking the bright fruit from the branch"},{name:"the serpent", desc:"sleek glittering snake coiled in the tree", action:"whispering, tongue flicking"}],
+      hero:"Eve", antiHero:"the serpent",
+      setting:"A lush paradise garden, the forbidden tree heavy with fruit",
+      payoff:"The fruit is bitten; the garden's light dims as the pair suddenly cover themselves in shame",
+      palette:"verdant green + golden fruit + creeping shadow" },
+
+    { ref:"Genesis 4", boardName:"THE FIRST BLOOD",
+      subject:"Cain's jealousy over a rejected offering boils over against his brother Abel in the field.",
+      film:"animated short", tone:["intense"], style:"Cinematic brand film",
+      chars:[{name:"Cain", desc:"hard-faced farmer, clenched fists, smouldering eyes", action:"rising against his brother"},{name:"Abel", desc:"gentle young shepherd", action:"turning, unaware"}],
+      hero:"Cain", antiHero:"",
+      setting:"A lonely field between two altars — one smoking, one cold — under a brooding sky",
+      payoff:"Abel falls in the field; a mark is set on Cain as he flees east, marked and alone",
+      palette:"earth brown + ash grey + warning red" },
+
+    { ref:"Genesis 11", boardName:"BABEL",
+      subject:"Humanity builds a tower to reach heaven, until their language is confused and the work scatters.",
+      film:"trailer", tone:["epic"], style:"Cinematic brand film",
+      chars:[{name:"the builders", desc:"crowds of workers in ancient dress hauling bricks", action:"hauling stone up the great ziggurat"}],
+      hero:"the builders of Babel", antiHero:"",
+      setting:"A colossal half-built ziggurat tower piercing the clouds",
+      payoff:"Voices break into a babble of tongues; the crowds scatter and the unfinished tower stands abandoned",
+      palette:"sun-baked brick red + dust haze + storm grey" },
+
+    { ref:"Genesis 19", boardName:"PILLAR OF SALT",
+      subject:"Lot and his family flee burning Sodom as fire rains from the sky — and his wife looks back.",
+      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      chars:[{name:"Lot", desc:"desperate man pulling his daughters by the hand", action:"running, refusing to look back"},{name:"Lot's wife", desc:"woman in a flowing robe", action:"turning to look back at the city"}],
+      hero:"Lot", antiHero:"",
+      setting:"A road out of Sodom at dawn, the city behind exploding in fire and brimstone",
+      payoff:"Lot's wife glances back and freezes into a pillar of salt as the city burns",
+      palette:"hellfire orange + ash black + salt white" },
+
+    { ref:"Genesis 28", boardName:"THE LADDER",
+      subject:"Fleeing alone, Jacob sleeps on a stone and dreams of a stairway to heaven thronged with angels.",
+      film:"animated short", tone:["tender","epic"], style:"3D animated short",
+      chars:[{name:"Jacob", desc:"young traveler asleep, head resting on a stone", action:"sleeping beneath the vision"}],
+      hero:"Jacob", antiHero:"",
+      setting:"A barren wilderness at night under a sky full of stars",
+      payoff:"A radiant stairway rises to heaven, angels ascending and descending; Jacob wakes in awe",
+      palette:"night indigo + starlight silver + heavenly gold" },
+
+    { ref:"Genesis 32", boardName:"WRESTLING TILL DAWN",
+      subject:"Alone by the river, Jacob wrestles a mysterious stranger all night and will not let go without a blessing.",
+      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      chars:[{name:"Jacob", desc:"strong man gripping hard, exhausted, determined", action:"clinging to his opponent"},{name:"the stranger", desc:"powerful glowing figure", action:"grappling, touching Jacob's hip"}],
+      hero:"Jacob", antiHero:"the mysterious stranger",
+      setting:"The banks of the Jabbok river under a fading moon, mist rising",
+      payoff:"Dawn breaks; the stranger blesses Jacob with a new name — Israel — as he limps into the light",
+      palette:"pre-dawn blue + river-mist grey + first-light gold" },
+
+    { ref:"Genesis 45", boardName:"I AM JOSEPH",
+      subject:"The Egyptian governor reveals to his terrified brothers that he is Joseph, the one they sold.",
+      film:"animated short", tone:["tender","intense"], style:"3D animated short",
+      chars:[{name:"Joseph", desc:"Egyptian governor in fine linen and gold collar, eyes brimming", action:"weeping as he reveals himself"},{name:"the brothers", desc:"travel-worn shepherds, faces frozen in shock", action:"recoiling in fear and wonder"}],
+      hero:"Joseph", antiHero:"",
+      setting:"A grand Egyptian throne hall, the servants dismissed",
+      payoff:"Joseph embraces his brothers in tears — 'I am Joseph' — their fear turning to reunion",
+      palette:"Egyptian gold + linen white + warm tear-lit amber" },
+
+    { ref:"Exodus 2", boardName:"THE BASKET",
+      subject:"A Hebrew mother hides her baby in a basket among the Nile reeds, watched over by his sister.",
+      film:"animated short", tone:["tender"], style:"3D animated short",
+      chars:[{name:"Miriam", desc:"young girl hiding in the reeds, anxious", action:"watching the basket drift"},{name:"baby Moses", desc:"infant wrapped in cloth inside a woven basket", action:"floating among the reeds"}],
+      hero:"baby Moses", antiHero:"",
+      setting:"The reedy banks of the Nile at morning, a palace beyond",
+      payoff:"Pharaoh's daughter lifts the baby from the basket; the watching sister steps forward",
+      palette:"Nile green + reed gold + soft morning blue" },
+
+    { ref:"Exodus 7", boardName:"THE RIVER OF BLOOD",
+      subject:"Moses stretches his staff over the Nile and the river turns to blood before Pharaoh's court.",
+      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      chars:[{name:"Moses", desc:"prophet, staff outstretched, defiant", action:"striking the water with his staff"},{name:"Pharaoh", desc:"hard-eyed Egyptian king on his throne", action:"watching, jaw set"}],
+      hero:"Moses", antiHero:"Pharaoh",
+      setting:"The banks of the Nile before Pharaoh's retinue",
+      payoff:"The whole river runs crimson; fish die and Egyptians recoil as Pharaoh's heart hardens",
+      palette:"blood crimson + Nile green + Egyptian gold" },
+
+    { ref:"Exodus 12", boardName:"THE PASSOVER",
+      subject:"On the night of the tenth plague, Israel marks their doorposts with blood as the destroyer passes over.",
+      film:"animated short", tone:["intense","tender"], style:"Cinematic brand film",
+      chars:[{name:"an Israelite father", desc:"robed man with a hyssop branch", action:"painting blood on the doorframe"}],
+      hero:"the families of Israel", antiHero:"",
+      setting:"A Hebrew village at midnight, lamplit doorways, a shadow moving over the rooftops",
+      payoff:"The marked houses are passed over; inside, families eat the Passover meal, staffs in hand, ready to go",
+      palette:"midnight blue + lamp amber + doorpost red" },
+
+    { ref:"Exodus 19-20", boardName:"SINAI",
+      subject:"Amid thunder and smoke on Mount Sinai, Moses receives the tablets of the Law.",
+      film:"trailer", tone:["epic"], style:"Cinematic brand film",
+      chars:[{name:"Moses", desc:"prophet climbing into the cloud, robe blown back", action:"reaching for the stone tablets"}],
+      hero:"Moses", antiHero:"",
+      setting:"The smoking summit of Mount Sinai, lightning and thick cloud, the people trembling below",
+      payoff:"Moses descends with two stone tablets, his face shining, the mountain still smoking",
+      palette:"storm violet + lightning white + stone grey" },
+
+    { ref:"Exodus 32", boardName:"THE GOLDEN CALF",
+      subject:"While Moses is on the mountain, the people forge a golden calf and dance — until he returns in fury.",
+      film:"trailer", tone:["intense"], style:"Cinematic brand film",
+      chars:[{name:"Moses", desc:"prophet, tablets raised overhead, eyes blazing", action:"hurling the tablets to the ground"},{name:"the revelers", desc:"crowd dancing around a golden idol", action:"dancing, then freezing in horror"}],
+      hero:"Moses", antiHero:"the idol-worshipping crowd",
+      setting:"The camp at the foot of Sinai, a glittering golden calf on a pedestal, wild revelry",
+      payoff:"Moses smashes the tablets at the calf's feet; the music dies and the crowd scatters",
+      palette:"idol gold + firelight orange + shattered-stone grey" },
+
+    { ref:"Exodus 16", boardName:"BREAD FROM HEAVEN",
+      subject:"In the hungry wilderness, white manna falls with the morning dew and the people gather it in wonder.",
+      film:"animated short", tone:["tender","epic"], style:"3D animated short",
+      chars:[{name:"a gathering family", desc:"weary desert travelers, baskets in hand", action:"scooping up the white flakes"}],
+      hero:"the people of Israel", antiHero:"",
+      setting:"A desert camp at dawn, fine white flakes covering the ground like frost",
+      payoff:"Children laugh as their hands fill with manna; the camp eats its first bread from heaven",
+      palette:"dawn rose + manna white + desert tan" },
+
+    { ref:"Leviticus 9", boardName:"FIRE ON THE ALTAR",
+      subject:"As Aaron blesses the people, fire comes out from the Lord and consumes the offering on the altar.",
+      film:"trailer", tone:["epic","intense"], style:"Cinematic brand film",
+      chars:[{name:"Aaron", desc:"high priest in linen and breastpiece, arms raised in blessing", action:"lifting his hands over the people"}],
+      hero:"Aaron the high priest", antiHero:"",
+      setting:"The tabernacle altar before the assembled people",
+      payoff:"Fire flashes from heaven and consumes the offering; the people shout and fall on their faces",
+      palette:"altar bronze + holy-fire orange + linen white" },
+
+    { ref:"Numbers 13", boardName:"THE GIANT CLUSTER",
+      subject:"The spies return from Canaan carrying a single cluster of grapes so huge it hangs from a pole between two men.",
+      film:"animated short", tone:["epic","tender"], style:"3D animated short",
+      chars:[{name:"two scouts", desc:"dusty spies shouldering a carrying pole", action:"hauling the enormous grape cluster"}],
+      hero:"the twelve spies", antiHero:"",
+      setting:"A desert trail back to camp, the green hills of Canaan behind",
+      payoff:"The camp gasps at the giant cluster — a land flowing with milk and honey — yet fear spreads among them",
+      palette:"vine green + grape purple + desert gold" },
+
+    { ref:"Numbers 20", boardName:"WATER FROM THE ROCK",
+      subject:"With the people dying of thirst, Moses strikes the rock and water gushes out in the desert.",
+      film:"trailer", tone:["epic","intense"], style:"Cinematic brand film",
+      chars:[{name:"Moses", desc:"weary prophet, staff lifted high", action:"striking the rock"}],
+      hero:"Moses", antiHero:"",
+      setting:"A parched rocky desert, a thirsty crowd pressing in",
+      payoff:"Water bursts from the split rock; people and livestock rush to drink",
+      palette:"sun-bleached stone + life-giving blue + desert ochre" },
+
+    { ref:"Numbers 21", boardName:"THE BRONZE SERPENT",
+      subject:"Bitten by fiery serpents, the people are healed by looking up at a bronze serpent Moses raises on a pole.",
+      film:"animated short", tone:["intense","tender"], style:"Cinematic brand film",
+      chars:[{name:"Moses", desc:"prophet hoisting a pole topped with a bronze snake", action:"raising the bronze serpent high"}],
+      hero:"Moses", antiHero:"the fiery serpents",
+      setting:"A desert camp strewn with the stricken, snakes in the sand",
+      payoff:"The dying look up at the gleaming bronze serpent and rise, healed",
+      palette:"snakebite red + bronze gold + desert dusk" },
+
+    { ref:"Numbers 16", boardName:"THE EARTH OPENS",
+      subject:"When Korah rebels against Moses, the ground splits open and swallows the rebels whole.",
+      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      chars:[{name:"Korah", desc:"defiant rebel leader, censer in hand", action:"shouting in defiance"},{name:"Moses", desc:"prophet, face set, arm outstretched", action:"calling on the Lord"}],
+      hero:"Moses", antiHero:"Korah and his rebels",
+      setting:"The camp, two factions facing off, the ground beginning to tremble",
+      payoff:"The earth tears open and swallows the rebels and their tents; the camp flees in terror",
+      palette:"dust brown + chasm black + censer-fire orange" },
+
+    { ref:"Deuteronomy 31", boardName:"THE TORCH PASSED",
+      subject:"The aged Moses lays his hands on Joshua, passing leadership of Israel to a new generation.",
+      film:"brand film", tone:["tender","epic"], style:"Cinematic brand film",
+      chars:[{name:"Moses", desc:"ancient prophet, white beard, hand extended", action:"laying his hands on Joshua's shoulders"},{name:"Joshua", desc:"strong younger commander, kneeling, resolute", action:"receiving the charge"}],
+      hero:"Joshua", antiHero:"",
+      setting:"Before the assembled tribes on the plains of Moab, the tent of meeting behind",
+      payoff:"Moses commissions Joshua as the people look on — the torch passed at the edge of the Promised Land",
+      palette:"sunset amber + elder grey + hopeful gold" },
+
+    { ref:"Joshua 2", boardName:"THE SCARLET CORD",
+      subject:"Rahab hides the Israelite spies and lowers them by a rope from her window in the wall of Jericho.",
+      film:"animated short", tone:["intense","tender"], style:"Cinematic brand film",
+      chars:[{name:"Rahab", desc:"bold woman of Jericho, headscarf, scarlet cord in hand", action:"lowering the spies from her window"},{name:"two spies", desc:"Israelite scouts descending the wall", action:"climbing down the rope"}],
+      hero:"Rahab", antiHero:"the king's searchers",
+      setting:"A house built into the great wall of Jericho at night, a scarlet cord at the window",
+      payoff:"The spies vanish into the dark; the scarlet cord stays tied at the window as the sign of her rescue",
+      palette:"night blue + torch amber + scarlet red" },
+
+    { ref:"Joshua 3-4", boardName:"CROSSING JORDAN",
+      subject:"The priests carry the Ark into the Jordan and the river stops, letting all Israel cross on dry ground.",
+      film:"trailer", tone:["epic"], style:"Cinematic brand film",
+      chars:[{name:"the priests", desc:"robed priests bearing the gold Ark on poles", action:"stepping into the riverbed"}],
+      hero:"the priests of Israel", antiHero:"",
+      setting:"The flooded Jordan at harvest, walls of held-back water upstream",
+      payoff:"The whole nation crosses the dry riverbed; twelve stones are set up as a memorial",
+      palette:"river teal + Ark gold + riverbed brown" },
+
+    { ref:"Joshua 10", boardName:"THE SUN STANDS STILL",
+      subject:"In the heat of battle Joshua commands the sun to stand still, and the day stretches long until victory.",
+      film:"trailer", tone:["epic","intense"], style:"Retro anime cel",
+      chars:[{name:"Joshua", desc:"commander, sword raised to the sky", action:"commanding the sun to halt"}],
+      hero:"Joshua", antiHero:"the fleeing enemy kings",
+      setting:"A battlefield at Gibeon, hailstones falling, the sun frozen overhead",
+      payoff:"The sun hangs motionless in the sky; the long day ends in total victory",
+      palette:"blazing noon gold + battle dust + hail white" },
+
+    { ref:"Judges 7", boardName:"THREE HUNDRED TORCHES",
+      subject:"Gideon's three hundred surround the enemy camp at night, smash their jars, blaze their torches and sound their trumpets.",
+      film:"trailer", tone:["epic","intense"], style:"Cinematic brand film",
+      chars:[{name:"Gideon", desc:"lean warrior, torch in one hand, ram's-horn trumpet in the other", action:"raising the torch and sounding the horn"}],
+      hero:"Gideon", antiHero:"the vast Midianite host",
+      setting:"A dark valley ringed by hills, the sleeping enemy camp below",
+      payoff:"Three hundred torches blaze and trumpets blare at once; the panicked enemy turns on itself in the dark",
+      palette:"night black + torch-fire orange + bronze glint" },
+
+    { ref:"Judges 4", boardName:"THE TENT PEG",
+      subject:"The fleeing general Sisera hides in Jael's tent, and she ends the war with a hammer and a tent peg.",
+      film:"trailer", tone:["intense"], style:"Cinematic brand film",
+      chars:[{name:"Jael", desc:"resolute woman, mallet and tent peg in hand", action:"stepping silently toward the sleeping general"},{name:"Sisera", desc:"exhausted enemy commander asleep under a rug", action:"sleeping, defeated"}],
+      hero:"Jael", antiHero:"Sisera",
+      setting:"A nomad's tent at dusk, a curtain of goat-hair, a covered figure asleep",
+      payoff:"Jael drives the tent peg home; the war is over and Deborah's song begins",
+      palette:"tent-shadow brown + dusk amber + cold steel" },
+
+    { ref:"Judges 14", boardName:"HONEY FROM THE LION",
+      subject:"Young Samson tears a roaring lion apart with his bare hands, and later finds honey in its carcass.",
+      film:"animated short", tone:["epic","intense"], style:"Retro anime cel",
+      chars:[{name:"Samson", desc:"powerful long-haired youth, muscles straining", action:"wrestling the lion bare-handed"}],
+      hero:"Samson", antiHero:"the young lion",
+      setting:"The vineyards of Timnah, a lion lunging from the rocks",
+      payoff:"Samson overpowers the lion; days later he scoops wild honey from its carcass and eats",
+      palette:"vineyard green + lion-tawny gold + sun amber" },
+
+    { ref:"1 Samuel 1", boardName:"HANNAH'S PRAYER",
+      subject:"Childless and weeping, Hannah pours out her heart in the temple, her lips moving in silent prayer.",
+      film:"animated short", tone:["tender"], style:"Cinematic brand film",
+      chars:[{name:"Hannah", desc:"grieving woman, tear-streaked face, hands clasped", action:"praying silently, lips moving"}],
+      hero:"Hannah", antiHero:"",
+      setting:"The dim temple at Shiloh, lamplight, the priest Eli watching from his seat",
+      payoff:"Hannah rises with peace on her face; her prayer for a son is heard",
+      palette:"temple shadow + lamp gold + tear-lit blue" },
+
+    { ref:"1 Samuel 3", boardName:"SPEAK, FOR YOUR SERVANT HEARS",
+      subject:"In the night the boy Samuel hears his name called and at last answers the voice of God.",
+      film:"animated short", tone:["tender","epic"], style:"3D animated short",
+      chars:[{name:"Samuel", desc:"young boy in a linen tunic, rising from his mat", action:"sitting up, listening in the dark"}],
+      hero:"the boy Samuel", antiHero:"",
+      setting:"The temple at Shiloh at night, the lamp of God still burning by the Ark",
+      payoff:"Samuel answers into the dark — 'Speak, for your servant hears' — and his calling begins",
+      palette:"night indigo + single-lamp gold + linen white" },
+
+    { ref:"1 Samuel 16", boardName:"THE ANOINTING",
+      subject:"Passing over his older brothers, the prophet Samuel anoints the shepherd boy David as king.",
+      film:"animated short", tone:["epic","tender"], style:"Cinematic brand film",
+      chars:[{name:"Samuel", desc:"old prophet, horn of oil in hand", action:"pouring oil over the boy's head"},{name:"David", desc:"ruddy shepherd boy, bright-eyed and surprised", action:"kneeling as the oil runs down"}],
+      hero:"David", antiHero:"",
+      setting:"A humble house in Bethlehem, the brothers gathered, a horn of oil glinting",
+      payoff:"The oil runs down David's head and the Spirit rushes upon him — the shepherd is chosen king",
+      palette:"oil-amber gold + homespun brown + chosen white" },
+
+    { ref:"2 Samuel 12", boardName:"YOU ARE THE MAN",
+      subject:"The prophet Nathan tells King David a parable of a stolen lamb, then points and says: you are the man.",
+      film:"animated short", tone:["intense","tender"], style:"Cinematic brand film",
+      chars:[{name:"Nathan", desc:"stern prophet, finger raised, unflinching", action:"pointing at the king"},{name:"David", desc:"king on his throne, dawning guilt", action:"recoiling under the accusation"}],
+      hero:"Nathan", antiHero:"",
+      setting:"David's throne room, the two men alone",
+      payoff:"Nathan's finger lands — 'You are the man' — and the king bows his head in repentance",
+      palette:"throne-room shadow + accusing gold + repentant grey" },
+
+    { ref:"2 Samuel 19", boardName:"O ABSALOM",
+      subject:"Word reaches David that his rebel son is dead, and the king breaks down in grief at the gate.",
+      film:"brand film", tone:["tender","intense"], style:"Cinematic brand film",
+      chars:[{name:"David", desc:"aged king, crown set aside, face in his hands", action:"weeping, climbing to the chamber over the gate"}],
+      hero:"David", antiHero:"",
+      setting:"The chamber over the city gate, a messenger below, fading evening light",
+      payoff:"David covers his face and cries out — 'O Absalom, my son, my son' — undone by grief",
+      palette:"mourning grey + faded purple + dim lamp amber" }
+  ];
   var TOGGLES = [
     {id:"timecodes", on:true,  tl:"Timecode captions", td:"One second per panel (00:00–00:01 … 00:14–00:15)"},
     {id:"numbers",   on:true,  tl:"Panel number badges", td:"A number in each panel's corner"},
@@ -846,6 +1258,16 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     };
     r.readAsText(f);
     e.target.value="";
+  });
+
+  // ---------- random story (from the uploaded books) ----------
+  document.getElementById("randomBtn").addEventListener("click",function(){
+    var story=LIBRARY[Math.floor(Math.random()*LIBRARY.length)];
+    var s=Object.assign({}, story); s.exclude={"NO POV":true};
+    applyState(s);
+    var b=document.getElementById("randomBtn");
+    b.textContent="▶ "+(story.boardName||"LOADED");
+    setTimeout(function(){ b.textContent="🎲 Random story"; },1700);
   });
 
   render();
