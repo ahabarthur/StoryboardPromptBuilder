@@ -131,6 +131,18 @@
     color:#1A1206; background:var(--amber); border-color:var(--amber); font-weight:500}
   .chip.q[aria-pressed=true]{background:var(--cyan); border-color:var(--cyan); color:#06181B}
   .chip:focus-visible{outline:none; box-shadow:0 0 0 3px var(--cyan-ghost)}
+  .lib summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; margin:0}
+  .lib summary::-webkit-details-marker{display:none}
+  .lib summary::after{content:"▸"; color:var(--faint); margin-left:auto; transition:transform .15s ease}
+  .lib[open] summary::after{transform:rotate(90deg)}
+  .lib-body{margin-top:14px}
+  .lib-group{font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--amber); margin:14px 0 7px}
+  .lib-group:first-child{margin-top:0}
+  .tri[data-state="inc"]{color:#1A1206; background:var(--amber); border-color:var(--amber); font-weight:500}
+  .tri[data-state="exc"]{color:#E5664A; border-color:#E5664A; text-decoration:line-through}
+  .tri[data-state="inc"]::before{content:"+ "}
+  .tri[data-state="exc"]::before{content:"− "}
+  .lib-hint{font-family:var(--mono); font-size:10.5px; color:var(--faint); margin:14px 0 0}
 
   /* toggles */
   .toggle{
@@ -205,6 +217,11 @@
     background:var(--bg-3); border:1px solid var(--line-2); border-radius:999px; padding:7px 13px; transition:.15s ease}
   .oplink:hover{border-color:var(--amber); color:var(--amber); transform:translateY(-1px)}
   .oplink:focus-visible{outline:none; box-shadow:0 0 0 3px var(--amber-ghost)}
+  .preset-panel{margin-top:18px}
+  .preset-select{width:100%; color-scheme:dark; background:var(--inset); color:var(--ink);
+    border:1px solid var(--line-2); border-radius:var(--radius); padding:11px 12px;
+    font-family:var(--body); font-size:14px; cursor:pointer}
+  .preset-select:focus-visible{outline:none; border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-ghost)}
 
   @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
@@ -247,9 +264,13 @@
           <label class="lab"><span class="n">▣</span><span class="t">Panels</span><span class="h">frames on the sheet</span></label>
           <div class="chips" id="panels"></div>
         </div>
-        <div class="field" style="margin-bottom:0">
+        <div class="field">
           <label class="lab"><span class="n">⏱</span><span class="t">Seconds</span><span class="h">total run-time</span></label>
           <div class="chips" id="seconds"></div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="lab"><span class="n">▰</span><span class="t">Resolution</span><span class="h">target output quality</span></label>
+          <div class="chips" id="resolution"></div>
         </div>
       </div>
 
@@ -272,18 +293,24 @@
         <div class="field">
           <label class="lab"><span class="n">03</span><span class="t">Film type</span><span class="h">pick one, or add your own</span></label>
           <div class="chips" id="filmType" data-single data-core></div>
+          <div class="lib-body" id="filmTypeLib" style="margin-top:10px"></div>
+          <p class="lib-hint">Genre — tap to include (+), again to exclude (−), again to clear.</p>
           <input type="text" id="filmCustom" placeholder="…or type a custom film type (overrides selection)" style="margin-top:8px">
         </div>
 
         <div class="field">
           <label class="lab"><span class="n">04</span><span class="t">Tone</span><span class="h">pick any</span></label>
           <div class="chips" id="tone" data-multi data-core></div>
+          <div class="lib-body" id="toneLib" style="margin-top:10px"></div>
+          <p class="lib-hint">Film look — tap to include (+), again to exclude (−), again to clear.</p>
           <input type="text" id="toneCustom" placeholder="…or add your own tone" style="margin-top:8px">
         </div>
 
-        <div class="field">
+        <div class="field" style="margin-bottom:0">
           <label class="lab"><span class="n">05</span><span class="t">Art style</span><span class="h">preset, or type custom</span></label>
           <div class="chips" id="artStyle" data-single data-core></div>
+          <div class="lib-body" id="artStyleLib" style="margin-top:10px"></div>
+          <p class="lib-hint">Styles &amp; combos — tap to include (+), again to exclude (−), again to clear.</p>
           <input type="text" id="styleCustom" placeholder="…or describe a custom style (overrides preset)" style="margin-top:8px">
         </div>
       </div>
@@ -312,8 +339,13 @@
           <input type="text" id="palette" data-core placeholder="warm amber + deep brown">
           <div class="chips" id="paletteQ" style="margin-top:8px"></div>
         </div>
+        <div class="field">
+          <label class="lab"><span class="n">11</span><span class="t">Camera options</span><span class="h">sizes, angles, moves, FX, captions, film stock &amp; format</span></label>
+          <div class="lib-body" id="cameraLib" style="margin-top:4px"></div>
+          <p class="lib-hint">Tap to include (+), again to exclude (−), again to clear.</p>
+        </div>
         <div class="field" style="margin-bottom:0">
-          <label class="lab"><span class="n">11</span><span class="t">Exclude</span><span class="h">items the model should leave out</span></label>
+          <label class="lab"><span class="n">12</span><span class="t">Exclude</span><span class="h">items the model should leave out</span></label>
           <div class="chips" id="excludeChips"></div>
           <input type="text" id="excludeCustom" placeholder="…other items to exclude (comma-separated)" style="margin-top:8px">
         </div>
@@ -384,6 +416,13 @@
     <p class="eyebrow">Saved boards <span class="bar"></span></p>
     <div id="savedList"></div>
   </section>
+
+  <section class="panel preset-panel">
+    <p class="eyebrow">Story presets <span class="bar"></span></p>
+    <select id="presetSelect" class="preset-select" aria-label="Load a story preset">
+      <option value="" disabled selected>Choose a story preset…</option>
+    </select>
+  </section>
 </div>
 
 <script type="text/plain" id="helperText">
@@ -418,7 +457,7 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
 <script>
 (function(){
   // ---------- data ----------
-  var FILM = ["product film","brand film","animated short","music video","trailer","explainer"];
+  var FILM = ["historical","product film","brand film","animated short","music video","trailer","explainer"];
   var TONE = ["epic","comedic","premium / minimal","tender","intense"];
   var STYLE = [
     {label:"Retro anime cel", kw:"hand-painted 70s/80s anime, aggressive speed lines, grainy paper, ink linework"},
@@ -431,429 +470,579 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
   var FORMATS = ["16:9","9:16","1:1","4:5","21:9","4:3"];
   var PANELS  = [6,9,12,15,20,24];
   var SECONDS = [6,10,15,30,45,60];
-  var EXCLUDE = [{label:"NO POV", phrase:"POV (point-of-view) shots", on:true}];
+  var RESOLUTION = ["720p","1K","2K","4K","6K","8K"];
+  var SHOTLIB = [
+    {group:"Sizes", items:["establishing / wide","medium","close-up","extreme close-up","macro","two-shot","insert"]},
+    {group:"Angles", items:["eye-level","low (heroic)","high","dutch / canted (tension)","over-the-shoulder","POV","top-down / overhead"]},
+    {group:"Moves", items:["push in","pull out","pan / whip pan","tracking","rotation / orbit","tilt","rack focus","slow-mo","rapid cut"]},
+    {group:"Atmosphere / FX", items:["speed lines","dust","spray","sparks","steam","light streaks","particles","lens flare","bokeh"]},
+    {group:"Caption formula", items:[{label:"caption formula", phrase:'the caption format "SHOT TYPE, ANGLE/MOVE. Punchy action sentence with one sensory detail."'}]},
+    {group:"Style keywords", items:[
+      {label:"Retro anime cel", phrase:"hand-painted 70s/80s anime, aggressive speed lines, grainy paper, ink linework"},
+      {label:"3D animated short", phrase:"Pixar/DreamWorks render, soft cinematic light, expressive faces, shallow depth of field"},
+      {label:"2D cartoon comedy", phrase:"Ghibli-warm hand-drawn 2D, golden palette, exaggerated poses"},
+      {label:"Premium product film", phrase:"matte black background, dramatic rim light, macro detail, minimal italic captions"},
+      {label:"Cinematic brand film", phrase:"dark moody live-action, dramatic key light, slow-motion, high contrast, shallow focus"}
+    ]},
+    {group:"Film stock · colour", items:[
+      {label:"Kodak Vision3 500T", phrase:"shot on Kodak Vision3 500T — cinematic, low-light, warm highlights"},
+      {label:"Kodak Vision3 250D", phrase:"shot on Kodak Vision3 250D — daylight-balanced, natural colours"},
+      {label:"Kodak Vision3 50D", phrase:"shot on Kodak Vision3 50D — extremely fine grain, crisp image"}
+    ]},
+    {group:"Film stock · reversal", items:[
+      {label:"Kodachrome", phrase:"shot on Kodachrome reversal film — rich colours, archival quality"},
+      {label:"Fujifilm Velvia", phrase:"shot on Fujifilm Velvia — highly saturated landscapes"}
+    ]},
+    {group:"Film stock · B&W", items:[
+      {label:"Kodak Tri-X 400", phrase:"shot on Kodak Tri-X 400 black & white — gritty documentary look"},
+      {label:"Ilford HP5 Plus", phrase:"shot on Ilford HP5 Plus black & white — versatile classic contrast"},
+      {label:"Ilford Delta 100", phrase:"shot on Ilford Delta 100 black & white — fine grain and sharpness"}
+    ]},
+    {group:"Film format", items:[
+      {label:"8mm", phrase:"shot on 8mm film — home-movie vintage look"},
+      {label:"Super 8", phrase:"shot on Super 8 — nostalgic, grainy"},
+      {label:"16mm", phrase:"shot on 16mm — documentary / arthouse aesthetic"},
+      {label:"35mm", phrase:"shot on 35mm — traditional Hollywood standard"},
+      {label:"65mm / 70mm", phrase:"shot on 65mm / 70mm — ultra-high resolution, epic scale"},
+      {label:"IMAX 70mm", phrase:"shot on IMAX 70mm — massive image quality and immersion"}
+    ]},
+    {group:"Genre", loc:"brief", items:[
+      {label:"Action", phrase:"action genre"},{label:"Adventure", phrase:"adventure genre"},
+      {label:"Comedy", phrase:"comedy genre"},{label:"Drama", phrase:"drama genre"},
+      {label:"Romance", phrase:"romance genre"},{label:"Thriller", phrase:"thriller genre"},
+      {label:"Horror", phrase:"horror genre"},{label:"Mystery", phrase:"mystery genre"},
+      {label:"Crime", phrase:"crime genre"},{label:"Western", phrase:"western genre"},
+      {label:"Fantasy", phrase:"fantasy genre"},{label:"Science Fiction", phrase:"science fiction genre"},
+      {label:"Historical", phrase:"historical genre"},{label:"War", phrase:"war genre"},
+      {label:"Musical", phrase:"musical genre"}
+    ]},
+    {group:"Genre · non-fiction", loc:"brief", items:[
+      {label:"Documentary", phrase:"documentary style"},{label:"Docudrama", phrase:"docudrama style"},
+      {label:"Nature Film", phrase:"nature-film style"},{label:"Biography", phrase:"biographical style"}
+    ]},
+    {group:"Genre · experimental", loc:"brief", items:[
+      {label:"Avant-garde", phrase:"avant-garde style"},{label:"Art Film", phrase:"art-film style"},
+      {label:"Abstract Film", phrase:"abstract-film style"},{label:"Surrealist Film", phrase:"surrealist-film style"}
+    ]},
+    {group:"Film look", loc:"brief", items:[
+      {label:"Super 8 Nostalgia", phrase:"Super 8 nostalgia look — grainy, warm, home-movie feel"},
+      {label:"16mm Indie", phrase:"16mm indie look — organic grain, handheld realism"},
+      {label:"Kodak Vision3 Hollywood", phrase:"Kodak Vision3 Hollywood look — modern blockbuster"},
+      {label:"70mm Epic", phrase:"70mm epic look — grand landscapes, sweeping shots"},
+      {label:"Bleach Bypass", phrase:"bleach bypass look — desaturated, high contrast"},
+      {label:"Technicolor", phrase:"Technicolor look — vibrant classic Hollywood colours"},
+      {label:"Film Noir", phrase:"film noir look — black & white, dramatic shadows"},
+      {label:"Vintage 1970s", phrase:"vintage 1970s look — warm tones, soft contrast"},
+      {label:"1980s Film", phrase:"1980s film look — neon colours, strong contrast"},
+      {label:"Modern Digital Cinema", phrase:"modern digital cinema — clean, sharp, high dynamic range"}
+    ]},
+    {group:"Style · epic & historical", loc:"brief", items:[
+      {label:"David Lean Epic", phrase:"David Lean epic — vast landscapes, sweeping camera moves, grand scale"},
+      {label:"Sword-and-Sandal Epic", phrase:"sword-and-sandal epic — ancient empires, heroic battles, golden sunlight"},
+      {label:"Biblical Epic", phrase:"biblical epic — divine atmosphere, dramatic skies, reverent compositions"},
+      {label:"Historical Drama", phrase:"historical drama — authentic costumes, naturalistic lighting"},
+      {label:"Medieval Chronicle", phrase:"medieval chronicle — rugged realism, candlelight, weathered textures"}
+    ]},
+    {group:"Style · blockbuster", loc:"brief", items:[
+      {label:"Modern Blockbuster", phrase:"modern blockbuster — large-scale action, dynamic camera work"},
+      {label:"Adventure Serial", phrase:"adventure serial — treasure hunts, practical stunts, energetic pacing"},
+      {label:"Disaster Film", phrase:"disaster film — massive destruction, high stakes"},
+      {label:"Superhero Cinema", phrase:"superhero cinema — dramatic hero shots, stylized action"},
+      {label:"Military Action", phrase:"military action film — kinetic combat, gritty realism"}
+    ]},
+    {group:"Style · prestige drama", loc:"brief", items:[
+      {label:"Oscar-Worthy Drama", phrase:"Oscar-worthy drama — intimate performances, elegant cinematography"},
+      {label:"Period Drama", phrase:"period drama — refined production design, rich costumes"},
+      {label:"Family Drama", phrase:"family drama — emotional close-ups, warm natural lighting"},
+      {label:"Courtroom Drama", phrase:"courtroom drama — tense dialogue, restrained visuals"},
+      {label:"Biographical Film", phrase:"biographical film — grounded realism, character-driven storytelling"}
+    ]},
+    {group:"Style · indie & art house", loc:"brief", items:[
+      {label:"A24 Indie", phrase:"A24 indie style — atmospheric, understated, emotionally complex"},
+      {label:"European Art Film", phrase:"European art film — contemplative pacing, visual symbolism"},
+      {label:"Festival Film", phrase:"festival film — naturalistic acting, handheld intimacy"},
+      {label:"Slow Cinema", phrase:"slow cinema — long takes, minimal dialogue"},
+      {label:"Experimental Film", phrase:"experimental film — abstract visuals, unconventional editing"}
+    ]},
+    {group:"Style · documentary", loc:"brief", items:[
+      {label:"BBC Documentary", phrase:"BBC documentary — polished, informative, cinematic"},
+      {label:"Nature Documentary", phrase:"nature documentary — macro shots, wildlife, environmental storytelling"},
+      {label:"Observational Doc", phrase:"observational documentary — fly-on-the-wall realism"},
+      {label:"War Documentary", phrase:"war documentary — archival feel, handheld footage"},
+      {label:"Investigative Doc", phrase:"investigative documentary — interviews, evidence-driven narrative"}
+    ]},
+    {group:"Style · vintage & retro", loc:"brief", items:[
+      {label:"Silent Film", phrase:"silent film — expressive acting, monochrome imagery"},
+      {label:"1920s Cinema", phrase:"1920s cinema — ornate sets, theatrical staging"},
+      {label:"Film Noir", phrase:"film noir — high-contrast shadows, mystery"},
+      {label:"1950s Technicolor", phrase:"1950s Technicolor — vibrant colours, glamorous lighting"},
+      {label:"1970s Cinema", phrase:"1970s cinema — warm grain, zoom lenses, realism"},
+      {label:"1980s Cinema", phrase:"1980s cinema — neon colours, bold contrast"},
+      {label:"1990s Blockbuster", phrase:"1990s blockbuster — practical effects, energetic editing"}
+    ]},
+    {group:"Style · genre", loc:"brief", items:[
+      {label:"Western", phrase:"western — expansive landscapes, rugged heroes"},
+      {label:"Spaghetti Western", phrase:"spaghetti western — extreme close-ups, dusty atmosphere"},
+      {label:"Crime Thriller", phrase:"crime thriller — urban environments, suspenseful framing"},
+      {label:"Detective Mystery", phrase:"detective mystery — moody lighting, investigative tension"},
+      {label:"Psychological Thriller", phrase:"psychological thriller — unsettling imagery, subjective camera"},
+      {label:"Horror Film", phrase:"horror film — suspenseful shadows, unsettling atmosphere"},
+      {label:"Gothic Horror", phrase:"gothic horror — candlelight, castles, mist"},
+      {label:"Monster Movie", phrase:"monster movie — creature reveals, escalating dread"}
+    ]},
+    {group:"Style · sci-fi & fantasy", loc:"brief", items:[
+      {label:"Hard Science Fiction", phrase:"hard science fiction — realistic technology, believable physics"},
+      {label:"Space Opera", phrase:"space opera — epic scale, cosmic adventure"},
+      {label:"Cyberpunk", phrase:"cyberpunk — neon cities, rain-soaked streets"},
+      {label:"Dystopian Future", phrase:"dystopian future — oppressive environments, bleak tone"},
+      {label:"High Fantasy", phrase:"high fantasy — mythical landscapes, heroic quests"},
+      {label:"Dark Fantasy", phrase:"dark fantasy — mystical but ominous atmosphere"}
+    ]},
+    {group:"Style · animation", loc:"brief", items:[
+      {label:"Anime Feature", phrase:"anime feature film — expressive characters, cinematic composition"},
+      {label:"Animated Fantasy Adventure", phrase:"animated fantasy adventure — vibrant worlds, emotional storytelling"},
+      {label:"Stop-Motion Film", phrase:"stop-motion film — handcrafted textures, tactile detail"},
+      {label:"Painterly Animated", phrase:"painterly animated film — brushstroke aesthetics, storybook visuals"}
+    ]},
+    {group:"Style combos", loc:"brief", items:[
+      {label:"Biblical Epic · IMAX", phrase:"biblical epic, 70mm IMAX, slow motion, golden hour"},
+      {label:"A24 · 16mm", phrase:"A24 indie, 16mm film, natural light"},
+      {label:"BBC Nature · macro", phrase:"BBC documentary, nature documentary, macro photography"},
+      {label:"Noir · rain · B&W", phrase:"film noir, rain, black & white, high contrast"},
+      {label:"Cyberpunk · night", phrase:"cyberpunk, neon, heavy rain, night"},
+      {label:"Candlelit period", phrase:"historical drama, candlelight, shallow depth of field"},
+      {label:"Oscar · handheld", phrase:"Oscar-worthy drama, Kodak Vision3 500T, handheld camera"},
+      {label:"Western · IMAX", phrase:"western, IMAX landscapes, dust storms"},
+      {label:"Anime · epic fantasy", phrase:"anime feature, epic fantasy, volumetric lighting"},
+      {label:"Spaghetti · CU", phrase:"spaghetti western, extreme close-ups, desert heat haze"},
+      {label:"Biblical Epic (recommended)", phrase:"biblical epic, 70mm IMAX, Kodak Vision3, dramatic chiaroscuro lighting, golden dust particles, shallow depth of field, ultra-detailed costumes, cinematic slow motion, volumetric god rays, emotional close-ups, award-winning cinematography, photorealistic live action"}
+    ]}
+  ];
+  var EXCLUDE = [];
 
   // Stories drawn from the uploaded books (Genesis–2 Samuel).
+  var BIBLE_LOOK = {"biblical epic, 70mm IMAX, Kodak Vision3, dramatic chiaroscuro lighting, golden dust particles, shallow depth of field, ultra-detailed costumes, cinematic slow motion, volumetric god rays, emotional close-ups, award-winning cinematography, photorealistic live action":1};
+  var BIBLE_TOGGLES = {header:false,numbers:false,timecodes:false,captions:false,footer:false,legend:false,arc:false,vocab:false,consist:false,later:true};
   var LIBRARY = [
     { ref:"Genesis 1", boardName:"LET THERE BE LIGHT",
       subject:"The first day of creation — the Spirit of God hovers over the dark, formless deep until light breaks across the waters.",
-      film:"animated short", tone:["epic","tender"], style:"Cinematic brand film",
+      film:"historical", tone:["epic","tender"], style:"Cinematic brand film",
       chars:[], hero:"the light itself, breaking the darkness", antiHero:"",
       setting:"A vast formless ocean under total darkness, the deep slowly stirring",
       payoff:"Brilliant light floods the waters — day divided from night, the very first morning",
-      palette:"ink black + radiant gold + deep ocean blue" },
+      palette:"ink black + radiant gold + deep ocean blue", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 6-8", boardName:"THE FLOOD",
       subject:"Noah's ark rides a drowned world as the last family and the animals shelter inside the storm.",
-      film:"animated short", tone:["epic","intense"], style:"3D animated short",
+      film:"historical", tone:["epic","intense"], style:"Cinematic brand film",
       chars:[{name:"Noah", desc:"weathered old shipwright, long grey beard, soaked robes", action:"gripping the ark's rail against the gale"}],
       hero:"Noah", antiHero:"",
       setting:"An endless raging sea under black storm clouds, a great wooden ark pitching on the waves",
       payoff:"A dove returns with an olive leaf; the sun breaks through and a rainbow arcs over calm water",
-      palette:"storm grey + drenched brown + breakthrough gold" },
+      palette:"storm grey + drenched brown + breakthrough gold", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 22", boardName:"THE MOUNTAIN",
       subject:"Abraham climbs Moriah to sacrifice his son Isaac, until a voice from heaven stays his hand.",
-      film:"animated short", tone:["tender","intense"], style:"Cinematic brand film",
+      film:"historical", tone:["tender","intense"], style:"Cinematic brand film",
       chars:[{name:"Abraham", desc:"gaunt elder, anguished eyes, grey beard, knife in his hand", action:"raising the blade, trembling"},{name:"Isaac", desc:"young boy bound on the altar, trusting", action:"looking up at his father"}],
       hero:"Abraham", antiHero:"",
       setting:"A windswept mountain altar of rough stones at dawn",
       payoff:"An angel stops his hand; a ram caught in the thicket takes the boy's place",
-      palette:"ashen grey + dawn amber + deep crimson" },
+      palette:"ashen grey + dawn amber + deep crimson", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 37", boardName:"THE COAT",
       subject:"Joseph's jealous brothers strip away his coat of many colors and sell him to a passing caravan.",
-      film:"animated short", tone:["intense","tender"], style:"3D animated short",
+      film:"historical", tone:["intense","tender"], style:"Cinematic brand film",
       chars:[{name:"Joseph", desc:"bright-eyed youth in a vivid many-colored coat", action:"reaching back as he is dragged away"}],
       hero:"Joseph", antiHero:"his ten older brothers, envious and hard-faced",
       setting:"A dusty desert pit and a caravan trail under a harsh sun",
       payoff:"The torn coat dipped in goat's blood; a camel caravan carries Joseph off toward Egypt",
-      palette:"sun-bleached tan + coat of many colors + dried-blood crimson" },
+      palette:"sun-bleached tan + coat of many colors + dried-blood crimson", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Exodus 3", boardName:"THE BURNING BUSH",
       subject:"A shepherd named Moses turns aside to a bush that burns yet is not consumed, and hears his calling.",
-      film:"animated short", tone:["epic","tender"], style:"Cinematic brand film",
+      film:"historical", tone:["epic","tender"], style:"Cinematic brand film",
       chars:[{name:"Moses", desc:"rugged shepherd, staff in hand, awe on his face", action:"shielding his eyes, stepping closer"}],
       hero:"Moses", antiHero:"",
       setting:"A rocky desert mountainside at Horeb, a scattered flock nearby",
       payoff:"Moses kneels, sandals removed, before the flame on holy ground",
-      palette:"desert ochre + living flame orange + holy white" },
+      palette:"desert ochre + living flame orange + holy white", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Exodus 14", boardName:"THE RED SEA",
       subject:"Moses stretches out his staff and the sea splits into towering walls as Israel flees Pharaoh's chariots.",
-      film:"trailer", tone:["epic","intense"], style:"Cinematic brand film",
+      film:"historical", tone:["epic","intense"], style:"Cinematic brand film",
       chars:[{name:"Moses", desc:"grey-bearded prophet, robe whipping in the wind, staff raised high", action:"stretching his staff over the waters"}],
       hero:"Moses", antiHero:"Pharaoh's charioteers thundering in pursuit",
       setting:"A storm-driven seashore at night, walls of water rising on either side",
       payoff:"The people cross on dry ground between two walls of sea; the waters crash back behind them",
-      palette:"midnight blue + churning teal + lightning white" },
+      palette:"midnight blue + churning teal + lightning white", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Leviticus 16", boardName:"THE SCAPEGOAT",
       subject:"On the Day of Atonement the high priest lays the people's sins on a goat and sends it into the wilderness.",
-      film:"animated short", tone:["tender","intense"], style:"Cinematic brand film",
+      film:"historical", tone:["tender","intense"], style:"Cinematic brand film",
       chars:[{name:"Aaron", desc:"high priest in white linen and jeweled breastpiece, solemn", action:"laying both hands on the goat's head"}],
       hero:"Aaron the high priest", antiHero:"",
       setting:"A tabernacle court at dawn, the wide empty desert beyond the gate",
       payoff:"The lone goat walks out into the wilderness, carrying the people's sins away",
-      palette:"linen white + desert dust + scarlet thread" },
+      palette:"linen white + desert dust + scarlet thread", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Numbers 22", boardName:"THE TALKING DONKEY",
       subject:"The seer Balaam beats his donkey for stopping in the road — until it speaks and he sees the angel barring the way.",
-      film:"animated short", tone:["comedic","tender"], style:"3D animated short",
+      film:"historical", tone:["comedic","tender"], style:"Cinematic brand film",
       chars:[{name:"Balaam", desc:"robed diviner, turban, raised staff, furious then frozen", action:"striking the donkey, then staring in shock"},{name:"the donkey", desc:"loyal grey donkey, wide pleading eyes", action:"turning its head to speak"}],
       hero:"Balaam", antiHero:"",
       setting:"A narrow vineyard path hemmed in by stone walls",
       payoff:"Balaam falls on his face as a sword-bearing angel blazes into view across the road",
-      palette:"warm vineyard green + dust gold + angelic white" },
+      palette:"warm vineyard green + dust gold + angelic white", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Deuteronomy 34", boardName:"THE PROMISED LAND",
       subject:"From the heights of Nebo, the aged Moses gazes across the land he will never enter.",
-      film:"brand film", tone:["tender","epic"], style:"Cinematic brand film",
+      film:"historical", tone:["tender","epic"], style:"Cinematic brand film",
       chars:[{name:"Moses", desc:"ancient prophet, white beard, weathered but clear-eyed, cloak in the wind", action:"gazing out over the far valley"}],
       hero:"Moses", antiHero:"",
       setting:"The summit of Mount Nebo at golden hour, a green river-valley stretching to the horizon",
       payoff:"Moses looks his last on the distant land; the wind takes his cloak as the sun lowers",
-      palette:"golden-hour amber + far-green valley + soft haze" },
+      palette:"golden-hour amber + far-green valley + soft haze", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Joshua 6", boardName:"JERICHO",
       subject:"Israel marches the seventh circuit around Jericho; the trumpets sound, the people shout, and the walls fall flat.",
-      film:"trailer", tone:["epic","intense"], style:"Retro anime cel",
+      film:"historical", tone:["epic","intense"], style:"Cinematic brand film",
       chars:[{name:"Joshua", desc:"battle-scarred commander, bronze helm, raised sword", action:"giving the signal to shout"}],
       hero:"Joshua", antiHero:"the doomed mud-brick walls of Jericho",
       setting:"The great walls of Jericho under a blazing sky, priests with rams'-horn trumpets circling",
       payoff:"One long trumpet blast, a thunderous shout — the mighty walls collapse flat in a cloud of dust",
-      palette:"sun-baked ochre + dust beige + trumpet brass" },
+      palette:"sun-baked ochre + dust beige + trumpet brass", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Judges 16", boardName:"THE PILLARS",
       subject:"Blinded and chained, Samson braces against the temple pillars and pulls the house of Dagon down.",
-      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      film:"historical", tone:["intense","epic"], style:"Cinematic brand film",
       chars:[{name:"Samson", desc:"massive figure, regrown hair, blind, straining muscles, broken chains", action:"forcing the two great pillars apart"}],
       hero:"Samson", antiHero:"the mocking Philistine lords of Dagon's temple",
       setting:"A packed Philistine temple of stone, two huge central pillars, crowds on the roof",
       payoff:"The pillars crack and the whole temple crashes down in a roar of stone and dust",
-      palette:"torchlit amber + stone grey + collapse-dust haze" },
+      palette:"torchlit amber + stone grey + collapse-dust haze", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Ruth 1-2", boardName:"WHERE YOU GO",
       subject:"Loyal Ruth refuses to leave her widowed mother-in-law and follows her to Bethlehem to glean in the fields.",
-      film:"animated short", tone:["tender"], style:"2D cartoon comedy",
+      film:"historical", tone:["tender"], style:"Cinematic brand film",
       chars:[{name:"Ruth", desc:"young Moabite widow, headscarf, gentle and resolute", action:"clinging to Naomi, then gleaning grain"},{name:"Naomi", desc:"grieving older widow, worn shawl, weary face", action:"turning back to embrace Ruth"}],
       hero:"Ruth", antiHero:"",
       setting:"The barley fields of Bethlehem at harvest, golden grain swaying",
       payoff:"Ruth gleans in Boaz's field at dusk with an armful of barley — a new beginning",
-      palette:"warm barley gold + soft dawn rose + earth brown" },
+      palette:"warm barley gold + soft dawn rose + earth brown", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"1 Samuel 17", boardName:"FIVE SMOOTH STONES",
       subject:"A shepherd boy faces the giant Goliath with nothing but a sling and five smooth stones.",
-      film:"trailer", tone:["epic","intense"], style:"Retro anime cel",
+      film:"historical", tone:["epic","intense"], style:"Cinematic brand film",
       chars:[{name:"David", desc:"small ruddy shepherd boy, no armor, leather sling, fierce calm", action:"loading a stone and whirling the sling"},{name:"Goliath", desc:"towering armored Philistine giant, bronze helmet, massive spear, sneering", action:"lumbering forward, mocking"}],
       hero:"David", antiHero:"Goliath of Gath",
       setting:"The Valley of Elah, two armies on opposing hills, a dry streambed between",
       payoff:"The stone flies true and strikes the giant's brow; Goliath crashes to the ground",
-      palette:"dusty valley olive + bronze-armor glint + open sky blue" },
+      palette:"dusty valley olive + bronze-armor glint + open sky blue", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"2 Samuel 6", boardName:"THE DANCE",
       subject:"King David, stripped to a linen ephod, dances with all his might before the Ark as it enters the city.",
-      film:"music video", tone:["epic","tender"], style:"3D animated short",
+      film:"historical", tone:["epic","tender"], style:"Cinematic brand film",
       chars:[{name:"David", desc:"young king in a simple linen ephod, jubilant, arms thrown wide", action:"leaping and dancing before the Ark"}],
       hero:"David", antiHero:"",
       setting:"The streets of Jerusalem, crowds and trumpets, the gold Ark carried high",
       payoff:"David whirls in joy as the Ark passes and the whole city erupts in shouting and horns",
-      palette:"festival gold + linen white + jubilant sky blue" },
+      palette:"festival gold + linen white + jubilant sky blue", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"2 Samuel 18", boardName:"CAUGHT IN THE OAK",
       subject:"Fleeing the battle, the rebel prince Absalom is caught by his famous hair in the branches of a great oak.",
-      film:"trailer", tone:["intense"], style:"Cinematic brand film",
+      film:"historical", tone:["intense"], style:"Cinematic brand film",
       chars:[{name:"Absalom", desc:"handsome prince, famous thick long hair, fine armor", action:"yanked from his mule, suspended by his hair"}],
       hero:"Absalom", antiHero:"Joab and David's pursuing soldiers",
       setting:"A dense forest of Ephraim, a massive spreading oak, a mule bolting away beneath",
       payoff:"Absalom hangs between heaven and earth in the branches as the soldiers close in",
-      palette:"deep forest green + shadow black + muted steel" },
+      palette:"deep forest green + shadow black + muted steel", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 3", boardName:"THE FALL",
       subject:"In Eden's garden the serpent tempts Eve, and the first humans taste the forbidden fruit.",
-      film:"animated short", tone:["tender","intense"], style:"3D animated short",
+      film:"historical", tone:["tender","intense"], style:"Cinematic brand film",
       chars:[{name:"Eve", desc:"first woman, long flowing hair, reaching hand", action:"taking the bright fruit from the branch"},{name:"the serpent", desc:"sleek glittering snake coiled in the tree", action:"whispering, tongue flicking"}],
       hero:"Eve", antiHero:"the serpent",
       setting:"A lush paradise garden, the forbidden tree heavy with fruit",
       payoff:"The fruit is bitten; the garden's light dims as the pair suddenly cover themselves in shame",
-      palette:"verdant green + golden fruit + creeping shadow" },
+      palette:"verdant green + golden fruit + creeping shadow", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 4", boardName:"THE FIRST BLOOD",
       subject:"Cain's jealousy over a rejected offering boils over against his brother Abel in the field.",
-      film:"animated short", tone:["intense"], style:"Cinematic brand film",
+      film:"historical", tone:["intense"], style:"Cinematic brand film",
       chars:[{name:"Cain", desc:"hard-faced farmer, clenched fists, smouldering eyes", action:"rising against his brother"},{name:"Abel", desc:"gentle young shepherd", action:"turning, unaware"}],
       hero:"Cain", antiHero:"",
       setting:"A lonely field between two altars — one smoking, one cold — under a brooding sky",
       payoff:"Abel falls in the field; a mark is set on Cain as he flees east, marked and alone",
-      palette:"earth brown + ash grey + warning red" },
+      palette:"earth brown + ash grey + warning red", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 11", boardName:"BABEL",
       subject:"Humanity builds a tower to reach heaven, until their language is confused and the work scatters.",
-      film:"trailer", tone:["epic"], style:"Cinematic brand film",
+      film:"historical", tone:["epic"], style:"Cinematic brand film",
       chars:[{name:"the builders", desc:"crowds of workers in ancient dress hauling bricks", action:"hauling stone up the great ziggurat"}],
       hero:"the builders of Babel", antiHero:"",
       setting:"A colossal half-built ziggurat tower piercing the clouds",
       payoff:"Voices break into a babble of tongues; the crowds scatter and the unfinished tower stands abandoned",
-      palette:"sun-baked brick red + dust haze + storm grey" },
+      palette:"sun-baked brick red + dust haze + storm grey", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 19", boardName:"PILLAR OF SALT",
       subject:"Lot and his family flee burning Sodom as fire rains from the sky — and his wife looks back.",
-      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      film:"historical", tone:["intense","epic"], style:"Cinematic brand film",
       chars:[{name:"Lot", desc:"desperate man pulling his daughters by the hand", action:"running, refusing to look back"},{name:"Lot's wife", desc:"woman in a flowing robe", action:"turning to look back at the city"}],
       hero:"Lot", antiHero:"",
       setting:"A road out of Sodom at dawn, the city behind exploding in fire and brimstone",
       payoff:"Lot's wife glances back and freezes into a pillar of salt as the city burns",
-      palette:"hellfire orange + ash black + salt white" },
+      palette:"hellfire orange + ash black + salt white", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 28", boardName:"THE LADDER",
       subject:"Fleeing alone, Jacob sleeps on a stone and dreams of a stairway to heaven thronged with angels.",
-      film:"animated short", tone:["tender","epic"], style:"3D animated short",
+      film:"historical", tone:["tender","epic"], style:"Cinematic brand film",
       chars:[{name:"Jacob", desc:"young traveler asleep, head resting on a stone", action:"sleeping beneath the vision"}],
       hero:"Jacob", antiHero:"",
       setting:"A barren wilderness at night under a sky full of stars",
       payoff:"A radiant stairway rises to heaven, angels ascending and descending; Jacob wakes in awe",
-      palette:"night indigo + starlight silver + heavenly gold" },
+      palette:"night indigo + starlight silver + heavenly gold", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 32", boardName:"WRESTLING TILL DAWN",
       subject:"Alone by the river, Jacob wrestles a mysterious stranger all night and will not let go without a blessing.",
-      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      film:"historical", tone:["intense","epic"], style:"Cinematic brand film",
       chars:[{name:"Jacob", desc:"strong man gripping hard, exhausted, determined", action:"clinging to his opponent"},{name:"the stranger", desc:"powerful glowing figure", action:"grappling, touching Jacob's hip"}],
       hero:"Jacob", antiHero:"the mysterious stranger",
       setting:"The banks of the Jabbok river under a fading moon, mist rising",
       payoff:"Dawn breaks; the stranger blesses Jacob with a new name — Israel — as he limps into the light",
-      palette:"pre-dawn blue + river-mist grey + first-light gold" },
+      palette:"pre-dawn blue + river-mist grey + first-light gold", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Genesis 45", boardName:"I AM JOSEPH",
       subject:"The Egyptian governor reveals to his terrified brothers that he is Joseph, the one they sold.",
-      film:"animated short", tone:["tender","intense"], style:"3D animated short",
+      film:"historical", tone:["tender","intense"], style:"Cinematic brand film",
       chars:[{name:"Joseph", desc:"Egyptian governor in fine linen and gold collar, eyes brimming", action:"weeping as he reveals himself"},{name:"the brothers", desc:"travel-worn shepherds, faces frozen in shock", action:"recoiling in fear and wonder"}],
       hero:"Joseph", antiHero:"",
       setting:"A grand Egyptian throne hall, the servants dismissed",
       payoff:"Joseph embraces his brothers in tears — 'I am Joseph' — their fear turning to reunion",
-      palette:"Egyptian gold + linen white + warm tear-lit amber" },
+      palette:"Egyptian gold + linen white + warm tear-lit amber", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Exodus 2", boardName:"THE BASKET",
       subject:"A Hebrew mother hides her baby in a basket among the Nile reeds, watched over by his sister.",
-      film:"animated short", tone:["tender"], style:"3D animated short",
+      film:"historical", tone:["tender"], style:"Cinematic brand film",
       chars:[{name:"Miriam", desc:"young girl hiding in the reeds, anxious", action:"watching the basket drift"},{name:"baby Moses", desc:"infant wrapped in cloth inside a woven basket", action:"floating among the reeds"}],
       hero:"baby Moses", antiHero:"",
       setting:"The reedy banks of the Nile at morning, a palace beyond",
       payoff:"Pharaoh's daughter lifts the baby from the basket; the watching sister steps forward",
-      palette:"Nile green + reed gold + soft morning blue" },
+      palette:"Nile green + reed gold + soft morning blue", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Exodus 7", boardName:"THE RIVER OF BLOOD",
       subject:"Moses stretches his staff over the Nile and the river turns to blood before Pharaoh's court.",
-      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      film:"historical", tone:["intense","epic"], style:"Cinematic brand film",
       chars:[{name:"Moses", desc:"prophet, staff outstretched, defiant", action:"striking the water with his staff"},{name:"Pharaoh", desc:"hard-eyed Egyptian king on his throne", action:"watching, jaw set"}],
       hero:"Moses", antiHero:"Pharaoh",
       setting:"The banks of the Nile before Pharaoh's retinue",
       payoff:"The whole river runs crimson; fish die and Egyptians recoil as Pharaoh's heart hardens",
-      palette:"blood crimson + Nile green + Egyptian gold" },
+      palette:"blood crimson + Nile green + Egyptian gold", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Exodus 12", boardName:"THE PASSOVER",
       subject:"On the night of the tenth plague, Israel marks their doorposts with blood as the destroyer passes over.",
-      film:"animated short", tone:["intense","tender"], style:"Cinematic brand film",
+      film:"historical", tone:["intense","tender"], style:"Cinematic brand film",
       chars:[{name:"an Israelite father", desc:"robed man with a hyssop branch", action:"painting blood on the doorframe"}],
       hero:"the families of Israel", antiHero:"",
       setting:"A Hebrew village at midnight, lamplit doorways, a shadow moving over the rooftops",
       payoff:"The marked houses are passed over; inside, families eat the Passover meal, staffs in hand, ready to go",
-      palette:"midnight blue + lamp amber + doorpost red" },
+      palette:"midnight blue + lamp amber + doorpost red", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Exodus 19-20", boardName:"SINAI",
       subject:"Amid thunder and smoke on Mount Sinai, Moses receives the tablets of the Law.",
-      film:"trailer", tone:["epic"], style:"Cinematic brand film",
+      film:"historical", tone:["epic"], style:"Cinematic brand film",
       chars:[{name:"Moses", desc:"prophet climbing into the cloud, robe blown back", action:"reaching for the stone tablets"}],
       hero:"Moses", antiHero:"",
       setting:"The smoking summit of Mount Sinai, lightning and thick cloud, the people trembling below",
       payoff:"Moses descends with two stone tablets, his face shining, the mountain still smoking",
-      palette:"storm violet + lightning white + stone grey" },
+      palette:"storm violet + lightning white + stone grey", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Exodus 32", boardName:"THE GOLDEN CALF",
       subject:"While Moses is on the mountain, the people forge a golden calf and dance — until he returns in fury.",
-      film:"trailer", tone:["intense"], style:"Cinematic brand film",
+      film:"historical", tone:["intense"], style:"Cinematic brand film",
       chars:[{name:"Moses", desc:"prophet, tablets raised overhead, eyes blazing", action:"hurling the tablets to the ground"},{name:"the revelers", desc:"crowd dancing around a golden idol", action:"dancing, then freezing in horror"}],
       hero:"Moses", antiHero:"the idol-worshipping crowd",
       setting:"The camp at the foot of Sinai, a glittering golden calf on a pedestal, wild revelry",
       payoff:"Moses smashes the tablets at the calf's feet; the music dies and the crowd scatters",
-      palette:"idol gold + firelight orange + shattered-stone grey" },
+      palette:"idol gold + firelight orange + shattered-stone grey", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Exodus 16", boardName:"BREAD FROM HEAVEN",
       subject:"In the hungry wilderness, white manna falls with the morning dew and the people gather it in wonder.",
-      film:"animated short", tone:["tender","epic"], style:"3D animated short",
+      film:"historical", tone:["tender","epic"], style:"Cinematic brand film",
       chars:[{name:"a gathering family", desc:"weary desert travelers, baskets in hand", action:"scooping up the white flakes"}],
       hero:"the people of Israel", antiHero:"",
       setting:"A desert camp at dawn, fine white flakes covering the ground like frost",
       payoff:"Children laugh as their hands fill with manna; the camp eats its first bread from heaven",
-      palette:"dawn rose + manna white + desert tan" },
+      palette:"dawn rose + manna white + desert tan", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Leviticus 9", boardName:"FIRE ON THE ALTAR",
       subject:"As Aaron blesses the people, fire comes out from the Lord and consumes the offering on the altar.",
-      film:"trailer", tone:["epic","intense"], style:"Cinematic brand film",
+      film:"historical", tone:["epic","intense"], style:"Cinematic brand film",
       chars:[{name:"Aaron", desc:"high priest in linen and breastpiece, arms raised in blessing", action:"lifting his hands over the people"}],
       hero:"Aaron the high priest", antiHero:"",
       setting:"The tabernacle altar before the assembled people",
       payoff:"Fire flashes from heaven and consumes the offering; the people shout and fall on their faces",
-      palette:"altar bronze + holy-fire orange + linen white" },
+      palette:"altar bronze + holy-fire orange + linen white", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Numbers 13", boardName:"THE GIANT CLUSTER",
       subject:"The spies return from Canaan carrying a single cluster of grapes so huge it hangs from a pole between two men.",
-      film:"animated short", tone:["epic","tender"], style:"3D animated short",
+      film:"historical", tone:["epic","tender"], style:"Cinematic brand film",
       chars:[{name:"two scouts", desc:"dusty spies shouldering a carrying pole", action:"hauling the enormous grape cluster"}],
       hero:"the twelve spies", antiHero:"",
       setting:"A desert trail back to camp, the green hills of Canaan behind",
       payoff:"The camp gasps at the giant cluster — a land flowing with milk and honey — yet fear spreads among them",
-      palette:"vine green + grape purple + desert gold" },
+      palette:"vine green + grape purple + desert gold", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Numbers 20", boardName:"WATER FROM THE ROCK",
       subject:"With the people dying of thirst, Moses strikes the rock and water gushes out in the desert.",
-      film:"trailer", tone:["epic","intense"], style:"Cinematic brand film",
+      film:"historical", tone:["epic","intense"], style:"Cinematic brand film",
       chars:[{name:"Moses", desc:"weary prophet, staff lifted high", action:"striking the rock"}],
       hero:"Moses", antiHero:"",
       setting:"A parched rocky desert, a thirsty crowd pressing in",
       payoff:"Water bursts from the split rock; people and livestock rush to drink",
-      palette:"sun-bleached stone + life-giving blue + desert ochre" },
+      palette:"sun-bleached stone + life-giving blue + desert ochre", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Numbers 21", boardName:"THE BRONZE SERPENT",
       subject:"Bitten by fiery serpents, the people are healed by looking up at a bronze serpent Moses raises on a pole.",
-      film:"animated short", tone:["intense","tender"], style:"Cinematic brand film",
+      film:"historical", tone:["intense","tender"], style:"Cinematic brand film",
       chars:[{name:"Moses", desc:"prophet hoisting a pole topped with a bronze snake", action:"raising the bronze serpent high"}],
       hero:"Moses", antiHero:"the fiery serpents",
       setting:"A desert camp strewn with the stricken, snakes in the sand",
       payoff:"The dying look up at the gleaming bronze serpent and rise, healed",
-      palette:"snakebite red + bronze gold + desert dusk" },
+      palette:"snakebite red + bronze gold + desert dusk", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Numbers 16", boardName:"THE EARTH OPENS",
       subject:"When Korah rebels against Moses, the ground splits open and swallows the rebels whole.",
-      film:"trailer", tone:["intense","epic"], style:"Cinematic brand film",
+      film:"historical", tone:["intense","epic"], style:"Cinematic brand film",
       chars:[{name:"Korah", desc:"defiant rebel leader, censer in hand", action:"shouting in defiance"},{name:"Moses", desc:"prophet, face set, arm outstretched", action:"calling on the Lord"}],
       hero:"Moses", antiHero:"Korah and his rebels",
       setting:"The camp, two factions facing off, the ground beginning to tremble",
       payoff:"The earth tears open and swallows the rebels and their tents; the camp flees in terror",
-      palette:"dust brown + chasm black + censer-fire orange" },
+      palette:"dust brown + chasm black + censer-fire orange", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Deuteronomy 31", boardName:"THE TORCH PASSED",
       subject:"The aged Moses lays his hands on Joshua, passing leadership of Israel to a new generation.",
-      film:"brand film", tone:["tender","epic"], style:"Cinematic brand film",
+      film:"historical", tone:["tender","epic"], style:"Cinematic brand film",
       chars:[{name:"Moses", desc:"ancient prophet, white beard, hand extended", action:"laying his hands on Joshua's shoulders"},{name:"Joshua", desc:"strong younger commander, kneeling, resolute", action:"receiving the charge"}],
       hero:"Joshua", antiHero:"",
       setting:"Before the assembled tribes on the plains of Moab, the tent of meeting behind",
       payoff:"Moses commissions Joshua as the people look on — the torch passed at the edge of the Promised Land",
-      palette:"sunset amber + elder grey + hopeful gold" },
+      palette:"sunset amber + elder grey + hopeful gold", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Joshua 2", boardName:"THE SCARLET CORD",
       subject:"Rahab hides the Israelite spies and lowers them by a rope from her window in the wall of Jericho.",
-      film:"animated short", tone:["intense","tender"], style:"Cinematic brand film",
+      film:"historical", tone:["intense","tender"], style:"Cinematic brand film",
       chars:[{name:"Rahab", desc:"bold woman of Jericho, headscarf, scarlet cord in hand", action:"lowering the spies from her window"},{name:"two spies", desc:"Israelite scouts descending the wall", action:"climbing down the rope"}],
       hero:"Rahab", antiHero:"the king's searchers",
       setting:"A house built into the great wall of Jericho at night, a scarlet cord at the window",
       payoff:"The spies vanish into the dark; the scarlet cord stays tied at the window as the sign of her rescue",
-      palette:"night blue + torch amber + scarlet red" },
+      palette:"night blue + torch amber + scarlet red", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Joshua 3-4", boardName:"CROSSING JORDAN",
       subject:"The priests carry the Ark into the Jordan and the river stops, letting all Israel cross on dry ground.",
-      film:"trailer", tone:["epic"], style:"Cinematic brand film",
+      film:"historical", tone:["epic"], style:"Cinematic brand film",
       chars:[{name:"the priests", desc:"robed priests bearing the gold Ark on poles", action:"stepping into the riverbed"}],
       hero:"the priests of Israel", antiHero:"",
       setting:"The flooded Jordan at harvest, walls of held-back water upstream",
       payoff:"The whole nation crosses the dry riverbed; twelve stones are set up as a memorial",
-      palette:"river teal + Ark gold + riverbed brown" },
+      palette:"river teal + Ark gold + riverbed brown", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Joshua 10", boardName:"THE SUN STANDS STILL",
       subject:"In the heat of battle Joshua commands the sun to stand still, and the day stretches long until victory.",
-      film:"trailer", tone:["epic","intense"], style:"Retro anime cel",
+      film:"historical", tone:["epic","intense"], style:"Cinematic brand film",
       chars:[{name:"Joshua", desc:"commander, sword raised to the sky", action:"commanding the sun to halt"}],
       hero:"Joshua", antiHero:"the fleeing enemy kings",
       setting:"A battlefield at Gibeon, hailstones falling, the sun frozen overhead",
       payoff:"The sun hangs motionless in the sky; the long day ends in total victory",
-      palette:"blazing noon gold + battle dust + hail white" },
+      palette:"blazing noon gold + battle dust + hail white", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Judges 7", boardName:"THREE HUNDRED TORCHES",
       subject:"Gideon's three hundred surround the enemy camp at night, smash their jars, blaze their torches and sound their trumpets.",
-      film:"trailer", tone:["epic","intense"], style:"Cinematic brand film",
+      film:"historical", tone:["epic","intense"], style:"Cinematic brand film",
       chars:[{name:"Gideon", desc:"lean warrior, torch in one hand, ram's-horn trumpet in the other", action:"raising the torch and sounding the horn"}],
       hero:"Gideon", antiHero:"the vast Midianite host",
       setting:"A dark valley ringed by hills, the sleeping enemy camp below",
       payoff:"Three hundred torches blaze and trumpets blare at once; the panicked enemy turns on itself in the dark",
-      palette:"night black + torch-fire orange + bronze glint" },
+      palette:"night black + torch-fire orange + bronze glint", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Judges 4", boardName:"THE TENT PEG",
       subject:"The fleeing general Sisera hides in Jael's tent, and she ends the war with a hammer and a tent peg.",
-      film:"trailer", tone:["intense"], style:"Cinematic brand film",
+      film:"historical", tone:["intense"], style:"Cinematic brand film",
       chars:[{name:"Jael", desc:"resolute woman, mallet and tent peg in hand", action:"stepping silently toward the sleeping general"},{name:"Sisera", desc:"exhausted enemy commander asleep under a rug", action:"sleeping, defeated"}],
       hero:"Jael", antiHero:"Sisera",
       setting:"A nomad's tent at dusk, a curtain of goat-hair, a covered figure asleep",
       payoff:"Jael drives the tent peg home; the war is over and Deborah's song begins",
-      palette:"tent-shadow brown + dusk amber + cold steel" },
+      palette:"tent-shadow brown + dusk amber + cold steel", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"Judges 14", boardName:"HONEY FROM THE LION",
       subject:"Young Samson tears a roaring lion apart with his bare hands, and later finds honey in its carcass.",
-      film:"animated short", tone:["epic","intense"], style:"Retro anime cel",
+      film:"historical", tone:["epic","intense"], style:"Cinematic brand film",
       chars:[{name:"Samson", desc:"powerful long-haired youth, muscles straining", action:"wrestling the lion bare-handed"}],
       hero:"Samson", antiHero:"the young lion",
       setting:"The vineyards of Timnah, a lion lunging from the rocks",
       payoff:"Samson overpowers the lion; days later he scoops wild honey from its carcass and eats",
-      palette:"vineyard green + lion-tawny gold + sun amber" },
+      palette:"vineyard green + lion-tawny gold + sun amber", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"1 Samuel 1", boardName:"HANNAH'S PRAYER",
       subject:"Childless and weeping, Hannah pours out her heart in the temple, her lips moving in silent prayer.",
-      film:"animated short", tone:["tender"], style:"Cinematic brand film",
+      film:"historical", tone:["tender"], style:"Cinematic brand film",
       chars:[{name:"Hannah", desc:"grieving woman, tear-streaked face, hands clasped", action:"praying silently, lips moving"}],
       hero:"Hannah", antiHero:"",
       setting:"The dim temple at Shiloh, lamplight, the priest Eli watching from his seat",
       payoff:"Hannah rises with peace on her face; her prayer for a son is heard",
-      palette:"temple shadow + lamp gold + tear-lit blue" },
+      palette:"temple shadow + lamp gold + tear-lit blue", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"1 Samuel 3", boardName:"SPEAK, FOR YOUR SERVANT HEARS",
       subject:"In the night the boy Samuel hears his name called and at last answers the voice of God.",
-      film:"animated short", tone:["tender","epic"], style:"3D animated short",
+      film:"historical", tone:["tender","epic"], style:"Cinematic brand film",
       chars:[{name:"Samuel", desc:"young boy in a linen tunic, rising from his mat", action:"sitting up, listening in the dark"}],
       hero:"the boy Samuel", antiHero:"",
       setting:"The temple at Shiloh at night, the lamp of God still burning by the Ark",
       payoff:"Samuel answers into the dark — 'Speak, for your servant hears' — and his calling begins",
-      palette:"night indigo + single-lamp gold + linen white" },
+      palette:"night indigo + single-lamp gold + linen white", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"1 Samuel 16", boardName:"THE ANOINTING",
       subject:"Passing over his older brothers, the prophet Samuel anoints the shepherd boy David as king.",
-      film:"animated short", tone:["epic","tender"], style:"Cinematic brand film",
+      film:"historical", tone:["epic","tender"], style:"Cinematic brand film",
       chars:[{name:"Samuel", desc:"old prophet, horn of oil in hand", action:"pouring oil over the boy's head"},{name:"David", desc:"ruddy shepherd boy, bright-eyed and surprised", action:"kneeling as the oil runs down"}],
       hero:"David", antiHero:"",
       setting:"A humble house in Bethlehem, the brothers gathered, a horn of oil glinting",
       payoff:"The oil runs down David's head and the Spirit rushes upon him — the shepherd is chosen king",
-      palette:"oil-amber gold + homespun brown + chosen white" },
+      palette:"oil-amber gold + homespun brown + chosen white", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"2 Samuel 12", boardName:"YOU ARE THE MAN",
       subject:"The prophet Nathan tells King David a parable of a stolen lamb, then points and says: you are the man.",
-      film:"animated short", tone:["intense","tender"], style:"Cinematic brand film",
+      film:"historical", tone:["intense","tender"], style:"Cinematic brand film",
       chars:[{name:"Nathan", desc:"stern prophet, finger raised, unflinching", action:"pointing at the king"},{name:"David", desc:"king on his throne, dawning guilt", action:"recoiling under the accusation"}],
       hero:"Nathan", antiHero:"",
       setting:"David's throne room, the two men alone",
       payoff:"Nathan's finger lands — 'You are the man' — and the king bows his head in repentance",
-      palette:"throne-room shadow + accusing gold + repentant grey" },
+      palette:"throne-room shadow + accusing gold + repentant grey", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES },
 
     { ref:"2 Samuel 19", boardName:"O ABSALOM",
       subject:"Word reaches David that his rebel son is dead, and the king breaks down in grief at the gate.",
-      film:"brand film", tone:["tender","intense"], style:"Cinematic brand film",
+      film:"historical", tone:["tender","intense"], style:"Cinematic brand film",
       chars:[{name:"David", desc:"aged king, crown set aside, face in his hands", action:"weeping, climbing to the chamber over the gate"}],
       hero:"David", antiHero:"",
       setting:"The chamber over the city gate, a messenger below, fading evening light",
       payoff:"David covers his face and cries out — 'O Absalom, my son, my son' — undone by grief",
-      palette:"mourning grey + faded purple + dim lamp amber" }
+      palette:"mourning grey + faded purple + dim lamp amber", shot:BIBLE_LOOK, toggles:BIBLE_TOGGLES }
   ];
   var TOGGLES = [
-    {id:"header",    on:true,  tl:"Header", td:"Title logotype + duration / film type"},
-    {id:"numbers",   on:true,  tl:"Per-panel badges", td:"A number in each panel's corner"},
-    {id:"timecodes", on:true,  tl:"Timecodes", td:"One second per panel (00:00–00:01 …)"},
-    {id:"captions",  on:true,  tl:"Captions", td:"SHOT TYPE / ANGLE + short action line"},
-    {id:"footer",    on:true,  tl:"Footer slate", td:"Format · style · notes strip"},
-    {id:"legend",    on:true,  tl:"Icon legend", td:"Camera · action · atmosphere · focus icons"},
-    {id:"arc",       on:true,  tl:"Story-beat arc", td:"Establish → build → peak → payoff"},
-    {id:"vocab",     on:true,  tl:"Shot & camera vocabulary", td:"Vary size, angle and movement every frame"},
-    {id:"consist",   on:true,  tl:"Consistency + aspect ratio", td:"Same subject & lighting across all frames"},
+    {id:"header",    on:false, tl:"Header", td:"Title logotype + duration / film type"},
+    {id:"numbers",   on:false, tl:"Per-panel badges", td:"A number in each panel's corner"},
+    {id:"timecodes", on:false, tl:"Timecodes", td:"One second per panel (00:00–00:01 …)"},
+    {id:"captions",  on:false, tl:"Captions", td:"SHOT TYPE / ANGLE + short action line"},
+    {id:"footer",    on:false, tl:"Footer slate", td:"Format · style · notes strip"},
+    {id:"legend",    on:false, tl:"Icon legend", td:"Camera · action · atmosphere · focus icons"},
+    {id:"arc",       on:false, tl:"Story-beat arc", td:"Establish → build → peak → payoff"},
+    {id:"vocab",     on:false, tl:"Shot & camera vocabulary", td:"Vary size, angle and movement every frame"},
+    {id:"consist",   on:false, tl:"Consistency + aspect ratio", td:"Same subject & lighting across all frames"},
     {id:"later",     on:true,  tl:"Add note: art first, captions later", td:"Reminds the model to skip on-image text"}
   ];
 
   // ---------- state ----------
-  var state = { film:"", tone:[], style:null, palette:"", format:"16:9", panels:15, seconds:15, chars:[{name:"",desc:"",img:"",imgOn:false,action:""}], exclude:{} };
+  var state = { film:"", tone:[], style:null, palette:"", format:"16:9", panels:15, seconds:15, resolution:"2K", shot:{}, chars:[{name:"",desc:"",img:"",imgOn:false,action:""}], exclude:{} };
   EXCLUDE.forEach(function(e){ state.exclude[e.label]=e.on; });
   var tg = {}; TOGGLES.forEach(function(t){ tg[t.id]=t.on; });
 
@@ -891,6 +1080,95 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     c.setAttribute("aria-pressed", String(!!state.exclude[c.dataset.value]));
   });
 
+  // tri-state shot library (neutral → include → exclude → neutral)
+  function applyTri(b,st){ b.dataset.state = st===1?"inc": st===-1?"exc":""; }
+  function renderShotStates(){
+    Array.prototype.forEach.call(document.querySelectorAll(".tri"),function(b){
+      applyTri(b, state.shot[b.dataset.phrase]||0);
+    });
+  }
+  var GROUP_HOST = {
+    "Genre":"filmTypeLib",
+    "Genre · non-fiction":"filmTypeLib",
+    "Genre · experimental":"filmTypeLib",
+    "Film look":"toneLib",
+    "Style · epic & historical":"artStyleLib",
+    "Style · blockbuster":"artStyleLib",
+    "Style · prestige drama":"artStyleLib",
+    "Style · indie & art house":"artStyleLib",
+    "Style · documentary":"artStyleLib",
+    "Style · vintage & retro":"artStyleLib",
+    "Style · genre":"artStyleLib",
+    "Style · sci-fi & fantasy":"artStyleLib",
+    "Style · animation":"artStyleLib",
+    "Style combos":"artStyleLib",
+    "Style keywords":"artStyleLib"
+  };
+  function buildShotLib(){
+    var libHost=document.getElementById("shotLib");
+    var SECTION_HOST = {
+      "Sizes":"cameraLib","Angles":"cameraLib","Moves":"cameraLib",
+      "Atmosphere / FX":"cameraLib","Caption formula":"cameraLib",
+      "Film stock · colour":"cameraLib","Film stock · reversal":"cameraLib",
+      "Film stock · B&W":"cameraLib","Film format":"cameraLib"
+    };
+    function mkChip(label, phrase, title){
+      var b=document.createElement("button"); b.type="button"; b.className="chip tri";
+      b.dataset.phrase=phrase; b.textContent=label;
+      if(title) b.title=title;
+      b.addEventListener("click",function(){
+        var cur=state.shot[phrase]||0, next = cur===0?1 : cur===1?-1 : 0;
+        if(next===0) delete state.shot[phrase]; else state.shot[phrase]=next;
+        applyTri(b,next); render();
+      });
+      return b;
+    }
+    var fieldAccum = {};   // hostId -> [{label,phrase,title}]
+    SHOTLIB.forEach(function(g){
+      var targetId = GROUP_HOST[g.group];
+      var fieldHost = targetId ? document.getElementById(targetId) : null;
+      if(fieldHost){
+        var arr = fieldAccum[targetId] || (fieldAccum[targetId]=[]);
+        g.items.forEach(function(it){
+          var label=typeof it==="string"?it:it.label, phrase=typeof it==="string"?it:it.phrase;
+          arr.push({label:label, phrase:phrase, title: typeof it==="string"?"":phrase});
+        });
+      } else {
+        var sectId = SECTION_HOST[g.group];
+        var host = (sectId && document.getElementById(sectId)) ? document.getElementById(sectId) : libHost;
+        if(!host) return;
+        var gl=document.createElement("div"); gl.className="lib-group"; gl.textContent=g.group; host.appendChild(gl);
+        var row=document.createElement("div"); row.className="chips"; host.appendChild(row);
+        g.items.forEach(function(it){
+          var label=typeof it==="string"?it:it.label, phrase=typeof it==="string"?it:it.phrase;
+          row.appendChild(mkChip(label, phrase, typeof it==="string"?"":phrase));
+        });
+      }
+    });
+    // Brief field hosts: drop chips that duplicate the field's preset selector,
+    // de-duplicate by phrase, sort A→Z, render one flowing row
+    function presetLabels(hostId){
+      var set={}, add=function(s){ if(s) set[String(s).trim().toLowerCase()]=1; };
+      var src = hostId==="filmTypeLib" ? FILM : hostId==="toneLib" ? TONE : hostId==="artStyleLib" ? STYLE : [];
+      (src||[]).forEach(function(s){ add(typeof s==="string"?s:s.label); });
+      return set;
+    }
+    Object.keys(fieldAccum).forEach(function(hostId){
+      var host=document.getElementById(hostId); if(!host) return;
+      var preset=presetLabels(hostId), seen={}, uniq=[];
+      fieldAccum[hostId].forEach(function(x){
+        var key=x.phrase.toLowerCase();
+        if(seen[key]) return;
+        if(preset[x.label.trim().toLowerCase()]) return;   // duplicate of a preset chip
+        seen[key]=1; uniq.push(x);
+      });
+      uniq.sort(function(a,b){ return a.label.toLowerCase().localeCompare(b.label.toLowerCase()); });
+      var row=document.createElement("div"); row.className="chips"; host.appendChild(row);
+      uniq.forEach(function(x){ row.appendChild(mkChip(x.label, x.phrase, x.title)); });
+    });
+  }
+  buildShotLib();
+
   // single-choice spec selectors (always one active)
   function radioRow(hostId, items, key, fmt){
     var host=document.getElementById(hostId);
@@ -914,9 +1192,11 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
   radioRow("format", FORMATS, "format");
   radioRow("panels", PANELS, "panels");
   radioRow("seconds", SECONDS, "seconds", function(x){return x+"s";});
+  radioRow("resolution", RESOLUTION, "resolution");
   selectRadio("format", state.format);
   selectRadio("panels", state.panels);
   selectRadio("seconds", state.seconds);
+  selectRadio("resolution", state.resolution);
 
   function single(btn, hostId){
     var host=document.getElementById(hostId);
@@ -1087,10 +1367,20 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     if(tg.later){
       L.push("Note: render the artwork cleanly first; keep on-image text minimal so captions and numbers can be added in layout afterward.");
     }
+    var libInc=[], libExc=[];
+    SHOTLIB.forEach(function(g){ g.items.forEach(function(it){
+      var phrase=typeof it==="string"?it:it.phrase, st=state.shot[phrase];
+      if(st===1) libInc.push(phrase); else if(st===-1) libExc.push(phrase);
+    }); });
+    if(libInc.length) L.push("Emphasize and include: "+libInc.join(", ")+".");
+
     var ex=[];
     EXCLUDE.forEach(function(e){ if(state.exclude[e.label]) ex.push(e.phrase); });
     var exCustom=v("excludeCustom"); if(exCustom) ex.push(exCustom);
+    libExc.forEach(function(p){ ex.push(p); });
     if(ex.length) L.push("Do not include / explicitly exclude: "+ex.join(", ")+".");
+
+    L.push("Target output resolution: "+state.resolution+" — crisp, high detail.");
 
     var prompt = L.join("\n\n");
     if(document.getElementById("helperChk").checked){
@@ -1245,15 +1535,18 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
   document.getElementById("reset").addEventListener("click",function(){
     ["boardName","subject","filmCustom","toneCustom","styleCustom","hero","antiHero","setting","payoff","palette","excludeCustom"]
       .forEach(function(id){document.getElementById(id).value="";});
-    state={film:"",tone:[],style:null,palette:"",format:"16:9",panels:15,seconds:15,chars:[{name:"",desc:"",img:"",imgOn:false,action:""}],exclude:{}};
+    state={film:"",tone:[],style:null,palette:"",format:"16:9",panels:15,seconds:15,resolution:"2K",shot:{},chars:[{name:"",desc:"",img:"",imgOn:false,action:""}],exclude:{}};
     document.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed","false");});
-    selectRadio("format","16:9"); selectRadio("panels",15); selectRadio("seconds",15);
+    renderShotStates();
+    selectRadio("format","16:9"); selectRadio("panels",15); selectRadio("seconds",15); selectRadio("resolution","2K");
     state.chars=[{name:"",desc:"",img:"",imgOn:false,action:""}]; charCountEl.value=1; renderCharSheets();
     EXCLUDE.forEach(function(e){ state.exclude[e.label]=e.on; });
     Array.prototype.forEach.call(document.getElementById("excludeChips").children,function(c){
       c.setAttribute("aria-pressed", String(!!state.exclude[c.dataset.value]));
     });
     document.getElementById("helperChk").checked = true;
+    TOGGLES.forEach(function(t){ tg[t.id]=t.on; });
+    Array.prototype.forEach.call(tHost.children,function(b){ var id=b.dataset.tid; if(id) b.setAttribute("aria-pressed", String(!!tg[id])); });
     render();
   });
 
@@ -1284,7 +1577,8 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
       hero:v("hero"), antiHero:v("antiHero"), setting:v("setting"), payoff:v("payoff"),
       palette:v("palette"), excludeCustom:v("excludeCustom"),
       exclude: Object.assign({}, state.exclude),
-      format:state.format, panels:state.panels, seconds:state.seconds,
+      shot: Object.assign({}, state.shot),
+      format:state.format, panels:state.panels, seconds:state.seconds, resolution:state.resolution,
       chars: state.chars.map(function(c){return {name:c.name,desc:c.desc,img:c.img,imgOn:c.imgOn,action:c.action};}),
       toggles: Object.assign({}, tg),
       helper: document.getElementById("helperChk").checked
@@ -1303,10 +1597,12 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     state.exclude = Object.assign({}, s.exclude||{});
     Array.prototype.forEach.call(document.getElementById("excludeChips").children,function(c){
       c.setAttribute("aria-pressed", String(!!state.exclude[c.dataset.value])); });
+    state.shot = Object.assign({}, s.shot||{}); renderShotStates();
     markPaletteQ(s.palette||"");
     state.format=s.format||"16:9"; selectRadio("format",state.format);
     state.panels=s.panels||15; selectRadio("panels",state.panels);
     state.seconds=s.seconds||15; selectRadio("seconds",state.seconds);
+    state.resolution=s.resolution||"2K"; selectRadio("resolution",state.resolution);
     state.chars=(s.chars&&s.chars.length? s.chars:[{name:"",desc:"",img:"",imgOn:false,action:""}]).map(function(c){
       return {name:c.name||"",desc:c.desc||"",img:c.img||"",imgOn:!!c.imgOn,action:c.action||""}; });
     charCountEl.value=state.chars.length; renderCharSheets();
@@ -1377,11 +1673,29 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
   // ---------- random story (from the uploaded books) ----------
   document.getElementById("randomBtn").addEventListener("click",function(){
     var story=LIBRARY[Math.floor(Math.random()*LIBRARY.length)];
-    var s=Object.assign({}, story); s.exclude={"NO POV":true};
+    var s=Object.assign({}, story); s.exclude={};
     applyState(s);
     var b=document.getElementById("randomBtn");
     b.textContent="▶ "+(story.boardName||"LOADED");
     setTimeout(function(){ b.textContent="🎲 Random story"; },1700);
+  });
+
+  // ---------- story preset dropdown ----------
+  var presetSel=document.getElementById("presetSelect");
+  (function(){
+    var lastBook=null, grp=null;
+    LIBRARY.forEach(function(story,i){
+      var book=(story.ref||"").replace(/\s+\d.*$/,"") || "Other";
+      if(book!==lastBook){ grp=document.createElement("optgroup"); grp.label=book; presetSel.appendChild(grp); lastBook=book; }
+      var opt=document.createElement("option"); opt.value=String(i);
+      opt.textContent=story.boardName + (story.ref? "  ·  "+story.ref : "");
+      grp.appendChild(opt);
+    });
+  })();
+  presetSel.addEventListener("change",function(){
+    var i=parseInt(presetSel.value,10); if(isNaN(i)||!LIBRARY[i]) return;
+    var s=Object.assign({}, LIBRARY[i]); s.exclude={};
+    applyState(s);
   });
 
   render();
