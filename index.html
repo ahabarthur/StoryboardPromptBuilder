@@ -48,7 +48,7 @@
   .meta{font-family:var(--mono); font-size:11px; letter-spacing:.14em;
     text-transform:uppercase; color:var(--faint); text-align:right; line-height:1.7}
   .meta b{color:var(--cyan); font-weight:500}
-  .masthead-right{display:flex; flex-direction:column; align-items:flex-end; gap:10px}
+  .btns-rnd{justify-content:flex-end; margin-bottom:12px}
   .rnd{background:var(--amber); border-color:var(--amber); color:#1A1206; font-weight:600}
   .rnd:hover{background:var(--amber-2); border-color:var(--amber-2)}
 
@@ -178,7 +178,7 @@
     border:1px solid var(--line-2); border-radius:var(--radius);
     background:repeating-linear-gradient(var(--inset),var(--inset) 27px,rgba(236,230,216,.02) 27px,rgba(236,230,216,.02) 28px);
     padding:16px; font-family:var(--mono); font-size:12.5px; line-height:1.55;
-    color:var(--ink); white-space:pre-wrap; word-break:break-word; min-height:240px;
+    color:var(--ink); white-space:pre-wrap; word-break:break-word; min-height:80px; max-height:190px; overflow:auto;
   }
   .out .ph{color:var(--amber-2)}
   .foot{font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; color:var(--faint);
@@ -199,6 +199,12 @@
   .saved-del:hover{border-color:#E5664A; color:#E5664A}
   .saved-load:focus-visible,.saved-del:focus-visible{outline:none; box-shadow:0 0 0 3px var(--amber-ghost)}
   .empty{font-family:var(--mono); font-size:12px; color:var(--faint); padding:6px 2px}
+  .oplinks{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px}
+  .oplabel{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin-right:2px}
+  .oplink{font-family:var(--mono); font-size:11.5px; letter-spacing:.05em; text-decoration:none; color:var(--ink);
+    background:var(--bg-3); border:1px solid var(--line-2); border-radius:999px; padding:7px 13px; transition:.15s ease}
+  .oplink:hover{border-color:var(--amber); color:var(--amber); transform:translateY(-1px)}
+  .oplink:focus-visible{outline:none; box-shadow:0 0 0 3px var(--amber-ghost)}
 
   @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
@@ -209,12 +215,9 @@
       <h1>FIF<span class="ct">15</span>EEN</h1>
       <div class="sub">Storyboard<br>Prompt Builder</div>
     </div>
-    <div class="masthead-right">
-      <div class="meta">
-        Project <b id="mProject">untitled board</b><br>
-        Format <b id="mFmt">16:9</b> · <b id="mPanels">15</b> panels · <b id="mSecs">15</b> sec
-      </div>
-      <button class="act rnd" id="randomBtn" type="button">🎲 Random story</button>
+    <div class="meta">
+      Project <b id="mProject">untitled board</b><br>
+      Format <b id="mFmt">16:9</b> · <b id="mPanels">15</b> panels · <b id="mSecs">15</b> sec
     </div>
   </header>
 
@@ -326,6 +329,9 @@
     <section>
       <div class="out-wrap">
         <div class="panel">
+          <div class="btns btns-rnd">
+            <button class="act rnd" id="randomBtn" type="button">🎲 Random story</button>
+          </div>
           <div class="out-head">
             <p class="eyebrow">Rendered Prompt <span class="bar"></span></p>
             <div class="btns">
@@ -344,6 +350,12 @@
             <span>Add Storyboard prompt helper</span>
           </label>
           <div class="out" id="out" aria-live="polite"></div>
+          <div class="oplinks">
+            <span class="oplabel">Open &amp; paste:</span>
+            <a class="oplink" href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+            <a class="oplink" href="https://higgsfield.ai" target="_blank" rel="noopener noreferrer">Higgsfield ↗</a>
+            <a class="oplink" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini ↗</a>
+          </div>
           <div class="foot">
             <span id="wc">0 words</span>
             <span>Paste into Midjourney · nano-banana · Imagen</span>
