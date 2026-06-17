@@ -365,6 +365,16 @@
             <div class="btns"><button class="act copy" id="copy2" type="button">Copy</button></div>
           </div>
           <div class="out" id="out2"></div>
+          <div class="out-head" style="margin-top:18px">
+            <p class="eyebrow">Shot-1 prompt <span class="bar"></span></p>
+            <div class="btns"><button class="act copy" id="copy3" type="button">Copy</button></div>
+          </div>
+          <div class="out" id="out3"></div>
+          <div class="out-head" style="margin-top:18px">
+            <p class="eyebrow">Scene 1 → 2 prompt <span class="bar"></span></p>
+            <div class="btns"><button class="act copy" id="copy4" type="button">Copy</button></div>
+          </div>
+          <div class="out" id="out4"></div>
         </div>
       </div>
     </section>
@@ -1091,6 +1101,23 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
       + "and subject-driven sound. Use " + title + " as the introduction title. No other text.";
   }
 
+  function buildShot(){
+    var nm=(v("boardName")||"").trim();
+    var title = nm ? '"'+nm+'"' : "the storyboard's name";
+    return "Use the reference storyboard. Only animate shot 1. Use the other material to understand "
+      + "the setting and background. Audio: diegetic sound only - natural ambience, environmental foley, "
+      + "and subject-driven sound. Use " + title + " as the introduction title. No other text.";
+  }
+
+  function buildScene12(){
+    var nm=(v("boardName")||"").trim();
+    var title = nm ? '"'+nm+'"' : "the storyboard's name";
+    return "Create a movie from scene 1 to scene 2, one continuous cut. Use the storyboard as reference "
+      + "material to maintain the same lighting and positioning of characters. Audio: diegetic sound only - "
+      + "natural ambience, environmental foley, and subject-driven sound. Use " + title
+      + " as the introduction title. No other text.";
+  }
+
   // ---------- completeness ----------
   function completeness(){
     var done=0, total=9;
@@ -1127,6 +1154,13 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     var movie = buildMovie();
     var o2 = document.getElementById("out2");
     o2.textContent = movie; o2.dataset.raw = movie;
+
+    var shot = buildShot();
+    var o3 = document.getElementById("out3");
+    o3.textContent = shot; o3.dataset.raw = shot;
+    var o4 = document.getElementById("out4");
+    var scene = buildScene12();
+    o4.textContent = scene; o4.dataset.raw = scene;
 
     ensureFrames(state.panels);
     var c=completeness();
@@ -1170,10 +1204,41 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
       ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); done();
     }
   });
+
+  var copyBtn3=document.getElementById("copy3");
+  copyBtn3.addEventListener("click",function(){
+    var txt=document.getElementById("out3").dataset.raw||"";
+    function done(){ copyBtn3.classList.add("done"); copyBtn3.textContent="Copied ✓";
+      setTimeout(function(){copyBtn3.classList.remove("done"); copyBtn3.textContent="Copy";},1600); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=txt;
+      ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+      ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); done();
+    }
+  });
+
+  var copyBtn4=document.getElementById("copy4");
+  copyBtn4.addEventListener("click",function(){
+    var txt=document.getElementById("out4").dataset.raw||"";
+    function done(){ copyBtn4.classList.add("done"); copyBtn4.textContent="Copied ✓";
+      setTimeout(function(){copyBtn4.classList.remove("done"); copyBtn4.textContent="Copy";},1600); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=txt;
+      ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+      ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); done();
+    }
+  });
+
   document.getElementById("reset").addEventListener("click",function(){
     ["boardName","subject","filmCustom","toneCustom","styleCustom","hero","antiHero","setting","payoff","palette","excludeCustom"]
       .forEach(function(id){document.getElementById(id).value="";});
-    state={film:"",tone:[],style:null,palette:"",format:"16:9",panels:15,seconds:15};
+    state={film:"",tone:[],style:null,palette:"",format:"16:9",panels:15,seconds:15,chars:[{name:"",desc:"",img:"",imgOn:false,action:""}],exclude:{}};
     document.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed","false");});
     selectRadio("format","16:9"); selectRadio("panels",15); selectRadio("seconds",15);
     state.chars=[{name:"",desc:"",img:"",imgOn:false,action:""}]; charCountEl.value=1; renderCharSheets();
