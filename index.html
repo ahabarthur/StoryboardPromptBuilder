@@ -360,6 +360,11 @@
             <span id="wc">0 words</span>
             <span>Paste into Midjourney · nano-banana · Imagen</span>
           </div>
+          <div class="out-head" style="margin-top:18px">
+            <p class="eyebrow">Movie prompt <span class="bar"></span></p>
+            <div class="btns"><button class="act copy" id="copy2" type="button">Copy</button></div>
+          </div>
+          <div class="out" id="out2"></div>
         </div>
       </div>
     </section>
@@ -1078,6 +1083,14 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     return prompt;
   }
 
+  function buildMovie(){
+    var nm=(v("boardName")||"").trim();
+    var title = nm ? '"'+nm+'"' : "the storyboard's name";
+    return "Use the reference storyboard to make a full movie as visualized in the storyboard. "
+      + "Maintain the story timeline. Audio: diegetic sound only - natural ambience, environmental foley, "
+      + "and subject-driven sound. Use " + title + " as the introduction title. No other text.";
+  }
+
   // ---------- completeness ----------
   function completeness(){
     var done=0, total=9;
@@ -1111,6 +1124,10 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     document.getElementById("mPanels").textContent = state.panels;
     document.getElementById("mSecs").textContent = state.seconds;
 
+    var movie = buildMovie();
+    var o2 = document.getElementById("out2");
+    o2.textContent = movie; o2.dataset.raw = movie;
+
     ensureFrames(state.panels);
     var c=completeness();
     document.getElementById("pctNum").textContent = c.pct+"%";
@@ -1139,7 +1156,20 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     }
   });
 
-  // ---------- reset ----------
+  var copyBtn2=document.getElementById("copy2");
+  copyBtn2.addEventListener("click",function(){
+    var txt=document.getElementById("out2").dataset.raw||"";
+    function done(){ copyBtn2.classList.add("done"); copyBtn2.textContent="Copied ✓";
+      setTimeout(function(){copyBtn2.classList.remove("done"); copyBtn2.textContent="Copy";},1600); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=txt;
+      ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+      ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); done();
+    }
+  });
   document.getElementById("reset").addEventListener("click",function(){
     ["boardName","subject","filmCustom","toneCustom","styleCustom","hero","antiHero","setting","payoff","palette","excludeCustom"]
       .forEach(function(id){document.getElementById(id).value="";});
