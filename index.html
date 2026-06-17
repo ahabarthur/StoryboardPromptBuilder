@@ -840,13 +840,16 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
       palette:"mourning grey + faded purple + dim lamp amber" }
   ];
   var TOGGLES = [
-    {id:"timecodes", on:true,  tl:"Timecode captions", td:"One second per panel (00:00–00:01 … 00:14–00:15)"},
-    {id:"numbers",   on:true,  tl:"Panel number badges", td:"A number in each panel's corner"},
-    {id:"arc",       on:true,  tl:"15-beat story arc", td:"Establish → build → peak → payoff"},
+    {id:"header",    on:true,  tl:"Header", td:"Title logotype + duration / film type"},
+    {id:"numbers",   on:true,  tl:"Per-panel badges", td:"A number in each panel's corner"},
+    {id:"timecodes", on:true,  tl:"Timecodes", td:"One second per panel (00:00–00:01 …)"},
+    {id:"captions",  on:true,  tl:"Captions", td:"SHOT TYPE / ANGLE + short action line"},
+    {id:"footer",    on:true,  tl:"Footer slate", td:"Format · style · notes strip"},
+    {id:"legend",    on:true,  tl:"Icon legend", td:"Camera · action · atmosphere · focus icons"},
+    {id:"arc",       on:true,  tl:"Story-beat arc", td:"Establish → build → peak → payoff"},
     {id:"vocab",     on:true,  tl:"Shot & camera vocabulary", td:"Vary size, angle and movement every frame"},
-    {id:"footer",    on:true,  tl:"Footer slate + legend", td:"Format · style · notes + icon legend"},
-    {id:"consist",   on:true,  tl:"Consistency + 16:9", td:"Same subject & lighting across all frames"},
-    {id:"later",     on:false, tl:"Add note: art first, captions later", td:"Reminds the model to skip on-image text"}
+    {id:"consist",   on:true,  tl:"Consistency + aspect ratio", td:"Same subject & lighting across all frames"},
+    {id:"later",     on:true,  tl:"Add note: art first, captions later", td:"Reminds the model to skip on-image text"}
   ];
 
   // ---------- state ----------
@@ -1037,7 +1040,7 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     var g=gridFor(n), cols=g[0], rows=g[1];
 
     L.push('A single storyboard sheet — '+cols+' columns × '+rows+' rows, '+n+' equal panels with thin borders and small gutters. One cohesive '+styleTxt+' look and a '+palette+' palette held across every frame. Overall tone: '+toneTxt+'.');
-    L.push('Header: the title "'+title+'" as a stylized logotype, top-left; "'+secs+' SEC — '+filmHdr+'" top-right.');
+    if(tg.header) L.push('Header: the title "'+title+'" as a stylized logotype, top-left; "'+secs+' SEC — '+filmHdr+'" top-right.');
     var castLine = 'Subject: '+subject+'. The hero the camera loves: '+hero+'.';
     var antiHero = v("antiHero");
     if(antiHero) castLine += ' The anti-hero / rival: '+antiHero+'.';
@@ -1055,11 +1058,11 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
       L.push(head);
     });
 
-    if(tg.numbers || tg.timecodes){
+    if(tg.numbers || tg.timecodes || tg.captions){
       var cap=[];
       if(tg.numbers) cap.push("a number badge (1–"+n+")");
       if(tg.timecodes) cap.push("a timecode "+stepPhrase(secs,n)+", from 00:00 to "+fmtT(secs));
-      cap.push("a caption — SHOT TYPE / ANGLE in small caps, then a short action line");
+      if(tg.captions) cap.push("a caption — SHOT TYPE / ANGLE in small caps, then a short action line");
       L.push("Give each panel "+cap.join(", ")+".");
     }
     if(tg.arc){
@@ -1071,8 +1074,12 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
     if(tg.vocab){
       L.push("Vary shot size and angle every frame (wide, medium, close-up, macro, low / high / dutch angle, over-the-shoulder, POV, overhead); never repeat the same size twice in a row. Use camera moves and atmosphere cues where they fit — push-in, whip pan, slow-motion, speed lines, steam, sparks, particles, lens flare.");
     }
-    if(tg.footer){
+    if(tg.footer && tg.legend){
       L.push("Footer: a production slate with FORMAT, STYLE and NOTES, plus a small icon legend — camera movement · action / impact · atmosphere / FX · focus / detail.");
+    } else if(tg.footer){
+      L.push("Footer: a production slate with FORMAT, STYLE and NOTES.");
+    } else if(tg.legend){
+      L.push("Include a small icon legend — camera movement · action / impact · atmosphere / FX · focus / detail.");
     }
     if(tg.consist){
       L.push("Keep the subject, character design and lighting consistent across all "+n+" panels. Aspect ratio "+fmt+".");
