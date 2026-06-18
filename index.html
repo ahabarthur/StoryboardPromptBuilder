@@ -48,6 +48,19 @@
   .meta{font-family:var(--mono); font-size:11px; letter-spacing:.14em;
     text-transform:uppercase; color:var(--faint); text-align:right; line-height:1.7}
   .meta b{color:var(--cyan); font-weight:500}
+  .brand-wrap{display:flex; align-items:center; gap:22px; flex-wrap:wrap}
+  .wf-btn{
+    display:inline-flex; align-items:center; gap:9px;
+    font-family:var(--mono); font-size:14px; letter-spacing:.1em; text-transform:uppercase;
+    font-weight:600; text-decoration:none; cursor:pointer; white-space:nowrap;
+    background:var(--amber); color:#1A1206; border:1px solid var(--amber);
+    padding:14px 22px; border-radius:12px;
+    box-shadow:0 2px 0 rgba(0,0,0,.35);
+    transition:background .15s, border-color .15s, transform .05s;
+  }
+  .wf-btn:hover{background:var(--amber-2); border-color:var(--amber-2)}
+  .wf-btn:active{transform:translateY(1px); box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .wf-btn .arw{font-size:16px; line-height:1}
   .btns-rnd{justify-content:flex-end; margin-bottom:12px}
   .rnd{background:var(--amber); border-color:var(--amber); color:#1A1206; font-weight:600}
   .rnd:hover{background:var(--amber-2); border-color:var(--amber-2)}
@@ -228,9 +241,12 @@
 
 <div class="wrap">
   <header class="slate">
-    <div class="brand">
-      <h1>FIF<span class="ct">15</span>EEN</h1>
-      <div class="sub">Storyboard<br>Prompt Builder</div>
+    <div class="brand-wrap">
+      <div class="brand">
+        <h1>FIF<span class="ct">15</span>EEN</h1>
+        <div class="sub">Storyboard<br>Prompt Builder</div>
+      </div>
+      <a class="wf-btn" href="https://ahabarthur.github.io/AIVideoWorkflow/" target="_blank" rel="noopener noreferrer"><span class="arw">←</span> Return to Workflow</a>
     </div>
     <div class="meta">
       Project <b id="mProject">untitled board</b><br>
@@ -369,7 +385,6 @@
             <div class="btns">
               <button class="act" id="reset" type="button">Reset</button>
               <button class="act" id="save" type="button">Save</button>
-              <button class="act copy" id="copy" type="button">Copy prompt</button>
             </div>
           </div>
           <div class="btns btns-io">
@@ -382,6 +397,7 @@
             <span>Add Storyboard prompt helper</span>
           </label>
           <div class="out" id="out" aria-live="polite"></div>
+          <div class="btns" style="margin-top:8px; justify-content:flex-end"><button class="act copy" id="copy" type="button">Copy prompt</button></div>
           <div class="oplinks">
             <span class="oplabel">Open &amp; paste:</span>
             <a class="oplink" href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
@@ -394,19 +410,19 @@
           </div>
           <div class="out-head" style="margin-top:18px">
             <p class="eyebrow">Movie prompt <span class="bar"></span></p>
-            <div class="btns"><button class="act copy" id="copy2" type="button">Copy</button></div>
           </div>
           <div class="out" id="out2"></div>
+          <div class="btns" style="margin-top:8px; justify-content:flex-end"><button class="act copy" id="copy2" type="button">Copy</button></div>
           <div class="out-head" style="margin-top:18px">
             <p class="eyebrow">Shot-1 prompt <span class="bar"></span></p>
-            <div class="btns"><button class="act copy" id="copy3" type="button">Copy</button></div>
           </div>
           <div class="out" id="out3"></div>
+          <div class="btns" style="margin-top:8px; justify-content:flex-end"><button class="act copy" id="copy3" type="button">Copy</button></div>
           <div class="out-head" style="margin-top:18px">
             <p class="eyebrow">Scene 1 → 2 prompt <span class="bar"></span></p>
-            <div class="btns"><button class="act copy" id="copy4" type="button">Copy</button></div>
           </div>
           <div class="out" id="out4"></div>
+          <div class="btns" style="margin-top:8px; justify-content:flex-end"><button class="act copy" id="copy4" type="button">Copy</button></div>
         </div>
       </div>
     </section>
@@ -1391,11 +1407,9 @@ TIPS: lock the art style and palette at the front so they apply globally · keep
   }
 
   function buildMovie(){
-    var nm=(v("boardName")||"").trim();
-    var title = nm ? '"'+nm+'"' : "the storyboard's name";
     return "Use the reference storyboard to make a full movie as visualized in the storyboard. "
       + "Maintain the story timeline. Audio: diegetic sound only - natural ambience, environmental foley, "
-      + "and subject-driven sound. Use " + title + " as the introduction title. No other text.";
+      + "and subject-driven sound. No other text.";
   }
 
   function buildShot(){
